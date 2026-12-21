@@ -1,6 +1,6 @@
 # Delivery Plan
 
-Las cuatro historias obligatorias (HU-01, HU-03, HU-02 y HU-04) están refinadas y sus tareas están definidas. Las tres opcionales quedan en borrador hasta decisión del usuario. No se ha iniciado la implementación.
+Las cuatro historias obligatorias (HU-01, HU-03, HU-02 y HU-04) están refinadas y sus tareas están definidas. Las tres opcionales quedan en borrador hasta decisión del usuario. El desarrollo empezó por HU-01.
 
 Orden de desarrollo: primero backend en `backend/` (NestJS y PostgreSQL con el Compose existente), luego frontend en `frontend/` (React con Next.js). Dentro de cada fase, entregar por funcionalidad y verificar los criterios de la tarea antes de marcarla `Done`.
 
@@ -10,7 +10,7 @@ La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define 
 
 | Spec | Prioridad | Refinamiento | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | Not started | HU-01: aprobados la carga parcial auditable y el reemplazo explícito por el CSV. El inicio de sesión se verifica al disponer de HU-03. |
+| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | In progress | HU-01: aprobados la carga parcial auditable y el reemplazo explícito por el CSV. El inicio de sesión se verifica al disponer de HU-03. |
 | [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-02: CRUD por REST, auditoría controlada por el servidor y CSV como excepción. |
 | [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md) | Not started | HU-03: acceso de 15 minutos, renovación máxima de 5 días y una sesión activa por usuario. |
 | [SPEC-004](../specs/SPEC-004.md) | Obligatoria | Refinada | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-04: manager de solo lectura, sin tablas de permisos configurables. |
@@ -22,7 +22,7 @@ La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define 
 
 | Task | Spec | Area | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [TASK-001](../tasks/TASK-001.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | None | Not started | Migraciones, relaciones y procedencia. |
+| [TASK-001](../tasks/TASK-001.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | None | Done | Migración y reversión verificadas en PostgreSQL 16, incluidas restricciones y trazabilidad. |
 | [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Not started | Vista previa, reemplazo explícito y conciliación. |
 | [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Not started | Integra las cuentas de prueba y los roles al procedimiento local; contraseñas con Argon2id. |
 | [TASK-004](../tasks/TASK-004.md) | [SPEC-003](../specs/SPEC-003.md) | Backend | [TASK-003](../tasks/TASK-003.md) | Not started | API de ingreso, Bearer, renovación y revocación. |

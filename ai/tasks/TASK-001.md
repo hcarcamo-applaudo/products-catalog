@@ -1,16 +1,16 @@
 # TASK-001: Crear el modelo reproducible del catálogo
 
-**Spec:** [SPEC-001](../specs/SPEC-001.md), AC-1 a AC-4.
+**Spec:** [SPEC-001](../specs/SPEC-001.md), AC-1 a AC-4 y AC-6.
 
 **Área:** Backend.
 
 ## Alcance
 
-- Crear migraciones reproducibles en PostgreSQL usando el Compose del repositorio. Relacionar categoría, subcategoría y producto mediante claves foráneas; un mismo código de subcategoría puede existir en dos categorías distintas.
-- Dar a cada producto un identificador interno independiente del `Id` del CSV. Guardar el UPC como texto de doce dígitos con unicidad global; guardar las fechas de auditoría como instantes UTC y mantener los valores históricos de autoría.
-- Modelar la procedencia de cada carga y de cada fila (identidad del archivo, posición, contenido original, resultado, motivos y vínculo al producto cuando corresponda). Las filas pendientes no relajan las restricciones del catálogo.
+- Crear migraciones reproducibles con TypeORM y PostgreSQL usando el Compose del repositorio. Usar `categories.code` como clave y `(category_code, code)` como clave de `sub_categories`. Exigir una clave foránea no nula desde cada producto al par de subcategoría; no asumir que su código es globalmente único.
+- Dar a cada producto un `product_id` generado (`bigint`) independiente del `Id` del CSV. Persistir `upc_description` y `upc_code` como texto; exigir a este último doce dígitos y unicidad global. Guardar las fechas de auditoría como `timestamptz` y preservar los valores históricos de autoría.
+- Modelar la evidencia por identidad de contenido del archivo, con posición, contenido original, resultado y motivos por fila. Preservarla al eliminar productos operativos; no sujetar el historial a una eliminación en cascada. Las filas pendientes no relajan las restricciones del catálogo.
 
 ## Verificación
 
 - Aplicar las migraciones sobre una base vacía. Existen las relaciones y se pueden recorrer en ambos sentidos.
-- La base rechaza un UPC repetido, un UPC con formato inválido y una referencia de clasificación inexistente. Acepta el mismo código de subcategoría en categorías distintas y devuelve sin cambios un UPC con cero inicial.
+- La base rechaza un UPC repetido o con formato inválido y una clasificación nula o inexistente. Acepta el mismo código de subcategoría en categorías distintas y devuelve sin cambios un UPC con cero inicial. Eliminar un producto no borra la evidencia de origen.

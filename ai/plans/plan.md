@@ -1,17 +1,19 @@
 # Delivery Plan
 
-Las siete historias se registraron inicialmente como borradores. Se refina una historia obligatoria por vez: HU-01, HU-03, HU-02 y HU-04. Después de acordar el alcance de cada historia, se vinculan sus tareas; no se inicia el desarrollo hasta cerrar las obligatorias. Las opcionales quedan en borrador hasta decisión del usuario.
+Las cuatro historias obligatorias (HU-01, HU-03, HU-02 y HU-04) están refinadas y sus tareas están definidas. Las tres opcionales quedan en borrador hasta decisión del usuario. No se ha iniciado la implementación.
 
 Orden de desarrollo: primero backend en `backend/` (NestJS y PostgreSQL con el Compose existente), luego frontend en `frontend/` (React con Next.js). Dentro de cada fase, entregar por funcionalidad y verificar los criterios de la tarea antes de marcarla `Done`.
+
+La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define TypeScript y pnpm con versión local de Node.js; para el backend, REST, Swagger, TypeORM con migraciones y seeders, y `class-validator` con `class-transformer`. Vitest es la propuesta para pruebas unitarias; Jest sigue siendo un requisito explícito de la rúbrica de HU-E1.
 
 ## Specs
 
 | Spec | Prioridad | Refinamiento | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | Not started | HU-01: aprobada la carga parcial auditable. Su criterio de inicio de sesión se verifica al disponer de HU-03. |
-| [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Borrador | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-02: acordar el contrato de escritura y auditoría. |
-| [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Borrador | [SPEC-001](../specs/SPEC-001.md) | Not started | HU-03: acordar el contrato seguro de sesión; usa las cuentas iniciales de HU-01. |
-| [SPEC-004](../specs/SPEC-004.md) | Obligatoria | Borrador | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-04: reutiliza las consultas y la sesión del catálogo. |
+| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | Not started | HU-01: aprobados la carga parcial auditable y el reemplazo explícito por el CSV. El inicio de sesión se verifica al disponer de HU-03. |
+| [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-02: CRUD por REST, auditoría controlada por el servidor y CSV como excepción. |
+| [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md) | Not started | HU-03: acceso de 15 minutos, renovación máxima de 5 días y una sesión activa por usuario. |
+| [SPEC-004](../specs/SPEC-004.md) | Obligatoria | Refinada | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-04: manager de solo lectura, sin tablas de permisos configurables. |
 | [SPEC-005](../specs/SPEC-005.md) | Opcional | Borrador | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md), [SPEC-004](../specs/SPEC-004.md) | Not started | HU-E1: la rúbrica pide Jest; conservar este requisito al refinar. |
 | [SPEC-006](../specs/SPEC-006.md) | Opcional | Borrador | None | Not started | HU-E2: no requiere un catálogo cargado; la rúbrica pide integrar `/health` con Compose. |
 | [SPEC-007](../specs/SPEC-007.md) | Opcional | Borrador | [SPEC-002](../specs/SPEC-002.md) | Not started | HU-E3: amplía el formulario de productos. |
@@ -21,8 +23,14 @@ Orden de desarrollo: primero backend en `backend/` (NestJS y PostgreSQL con el C
 | Task | Spec | Area | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | [TASK-001](../tasks/TASK-001.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | None | Not started | Migraciones, relaciones y procedencia. |
-| [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Not started | Comando local y reporte de carga. |
-| [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Not started | Integra las cuentas de prueba al procedimiento local; acordar el hash al refinar HU-03. |
+| [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Not started | Vista previa, reemplazo explícito y conciliación. |
+| [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Not started | Integra las cuentas de prueba y los roles al procedimiento local; contraseñas con Argon2id. |
+| [TASK-004](../tasks/TASK-004.md) | [SPEC-003](../specs/SPEC-003.md) | Backend | [TASK-003](../tasks/TASK-003.md) | Not started | API de ingreso, Bearer, renovación y revocación. |
+| [TASK-005](../tasks/TASK-005.md) | [SPEC-003](../specs/SPEC-003.md) | Frontend | [TASK-004](../tasks/TASK-004.md) | Not started | Sesión por cookies gestionada en Next.js. |
+| [TASK-006](../tasks/TASK-006.md) | [SPEC-002](../specs/SPEC-002.md) | Backend | [TASK-001](../tasks/TASK-001.md), [TASK-004](../tasks/TASK-004.md) | Not started | API del catálogo, CRUD autenticado y auditoría. |
+| [TASK-007](../tasks/TASK-007.md) | [SPEC-002](../specs/SPEC-002.md) | Frontend | [TASK-005](../tasks/TASK-005.md), [TASK-006](../tasks/TASK-006.md) | Not started | Listado, detalle, formularios y eliminación confirmada. |
+| [TASK-008](../tasks/TASK-008.md) | [SPEC-004](../specs/SPEC-004.md) | Backend | [TASK-004](../tasks/TASK-004.md), [TASK-006](../tasks/TASK-006.md) | Not started | Autoriza consultas y mutaciones por rol. |
+| [TASK-009](../tasks/TASK-009.md) | [SPEC-004](../specs/SPEC-004.md) | Frontend | [TASK-007](../tasks/TASK-007.md), [TASK-008](../tasks/TASK-008.md) | Not started | Oculta acciones y bloquea rutas de escritura para manager. |
 
 ## HU-01: hallazgos de la fuente
 
@@ -31,20 +39,31 @@ El [CSV](../../data/productos.csv) contiene **120 registros** sin contar el enca
 - Hay dos grupos de UPC repetidos: una fila idéntica repetida y dos filas distintas que comparten UPC. También hay dos grupos con `Id` repetido: la misma fila idéntica y dos productos distintos que tienen UPC diferentes.
 - Cinco UPC no cumplen los doce dígitos: uno tiene once dígitos y cuatro contienen caracteres no numéricos. Otro UPC válido empieza por cero.
 - Dos filas tienen la clasificación incompleta, una no tiene descripción, tres tienen una fecha de alta no interpretable y una tiene una columna adicional. Algunas anomalías coinciden en la misma fila.
-- Dos códigos de subcategoría se reutilizan en distintas categorías. La clave de negocio propuesta para la subcategoría es `(categoría, código de subcategoría)`.
+- Un código de subcategoría se reutiliza entre categorías no vacías. La clave de negocio para la subcategoría es `(categoría, código de subcategoría)` y todo producto requiere una referencia válida. El ERD propuesto se ajusta también para persistir `upc_description`.
 
 **Decisión aprobada:** conservar las 120 filas con su posición y contenido de origen, pero distinguirlas del catálogo operativo. Colapsar solo duplicados exactos en el catálogo; conservar las dos copias en la trazabilidad. Las filas inválidas o las que comparten un UPC sin ser idénticas quedan pendientes de revisión, sin adivinar correcciones ni elegir un ganador. Usar un identificador interno distinto del `Id` del CSV para admitir productos válidos cuyo `Id` de origen se repite. El resultado esperado del archivo entregado es 107 productos publicados, 1 duplicado exacto y 12 filas pendientes, con 6 categorías y 19 subcategorías operativas. El UPC se conserva como texto de doce dígitos y se usa un comando local de importación, sin ruta pública.
 
-## Diferencias técnicas a revisar con cada historia
+**Recarga:** el usuario confirmó que el CSV manda. Aplicarlo explícitamente, aunque sea el mismo archivo, sobrescribe el CRUD y elimina productos que no queden representados por una fila elegible. La vista previa informa el impacto; las cuentas y la evidencia se conservan. El [ADR-001](../../ADRs/ADR-001-csv-fuente-de-verdad.md) registra el alcance y el versionado de productos por carga como alternativa futura.
 
-Estas propuestas preservan el objetivo de negocio, pero no siguen literalmente partes del PDF. No son contratos aprobados.
+## HU-03: contrato de sesión
+
+El [ADR-002](../../ADRs/ADR-002-sesion-jwt-revocable.md) registra las desviaciones del PDF: ingreso con `POST` JSON, rechazo genérico, Argon2id, JWT HS256 de 15 minutos con secreto exclusivo de la API, renovación rotativa con máximo de 5 días, única sesión por usuario y revocación inmediata. Next.js usa cookies `HttpOnly` de mismo origen; NestJS recibe el JWT por Bearer para rutas protegidas.
+
+## HU-02: escritura, auditoría y errores
+
+- La eliminación usa `DELETE` con confirmación. El CRUD no acepta valores de auditoría: toma fechas UTC del servidor y autores de la sesión. Solo el lote del CSV persiste la auditoría que trae el archivo.
+- El formulario comprueba duplicados con datos ya disponibles; la base decide de forma definitiva y la API devuelve `409`. Se devuelve `400` para entradas inválidas, `404` para un producto ausente y un diagnóstico público seguro con identificador de incidencia para fallos inesperados.
+
+## HU-04: permisos por rol
+
+El [ADR-003](../../ADRs/ADR-003-autorizacion-por-rol.md) registra la decisión de implementar solo los roles actuales: `admin` consulta y modifica; `manager` consulta. Se descartan por ahora las tablas de permisos configurables propuestas.
+
+## Diferencias técnicas pendientes
+
+Estas propuestas preservan el objetivo de negocio, pero no siguen literalmente partes del PDF.
 
 | Referencia | Riesgo o contradicción | Propuesta para el refinamiento |
 | --- | --- | --- |
-| HU-03: credenciales y firma JWT | Contraseñas en URLs o legibles en la base, clave de firma en el cliente y mensajes distintos de rechazo debilitan la autenticación. | Usar `POST /auth/login` con JSON, hash no reversible, mensaje 401 genérico y JWT HS256 con secreto exclusivo del servidor y expiración. |
-| HU-03: sesión, transporte y orígenes | Guardar el token en `localStorage` y enviarlo en cuerpos aumenta la exposición; permitir cualquier origen es innecesario. | Evaluar una cookie `HttpOnly` de mismo origen gestionada por Next.js, con protección CSRF en escrituras, y Bearer uniforme de servidor a API. No usar `X-Jwt-Secret` ni CORS abierto. Definir vigencia y cierre de sesión. |
-| HU-02: eliminación, auditoría y errores | El PDF mezcla eliminación por GET con un token en el cuerpo. Los campos de auditoría editables y errores internos completos comprometen integridad o confidencialidad. | Usar `DELETE /products/:id` tras confirmación. Generar auditoría de modificaciones desde la sesión y el reloj del servidor; preservar la auditoría histórica del CSV. Devolver errores públicos seguros y reservar el diagnóstico para el servidor. |
-| HU-02: UPC duplicado | Descargar el catálogo completo al guardar no evita colisiones concurrentes. | Usar los datos ya cargados o una consulta puntual para el aviso temprano, y una restricción de unicidad para la decisión final (`409`). Mantener `400` para errores de validación y `404` para productos inexistentes. |
 | Entrega: configuración y uso de IA | El PDF pide versionar `.env` y una carpeta `ia/`; el repositorio ya organiza sus insumos en `ai/`. | Versionar solo plantillas de configuración y documentar cómo generar la configuración local. Acordar la ubicación final de la evidencia de IA antes de entregar. |
 
 ## Conventions

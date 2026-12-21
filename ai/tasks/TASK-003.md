@@ -6,11 +6,11 @@
 
 ## Alcance
 
-- Incluir en el procedimiento local de inicialización el aprovisionamiento idempotente de `admin@prueba.local` y `manager@prueba.local`, con cuenta única por usuario y los roles `admin` y `manager`.
-- Usar credenciales locales de prueba y almacenar solo hashes, con el mismo mecanismo de verificación que se acuerde en [SPEC-003](../specs/SPEC-003.md) antes de implementar. No registrar contraseñas ni hashes ni sobrescribir cuentas existentes al repetir la carga.
+- Crear las migraciones de `users` y `roles`, con nombre de usuario y nombre de rol únicos y una clave foránea de usuario a rol obligatoria. Incluir en el procedimiento local el aprovisionamiento idempotente de `admin@prueba.local` y `manager@prueba.local` con roles `admin` y `manager`.
+- Usar credenciales locales de prueba y almacenar solo hashes Argon2id, compatibles con [SPEC-003](../specs/SPEC-003.md). No registrar contraseñas ni hashes ni sobrescribir cuentas existentes al repetir la carga.
 - Documentar cómo inicializar las cuentas y probar el acceso sin publicar secretos de la aplicación.
 
 ## Verificación
 
 - Ejecutar la inicialización dos veces en una base limpia. Debe haber exactamente dos cuentas previstas, con sus roles correctos, y sin contraseñas legibles.
-- Verificar las contraseñas de prueba con el mecanismo de comprobación acordado. Cuando esté disponible el inicio de sesión de HU-03, confirmar que ambas cuentas pueden entrar y reciben el rol correcto.
+- Verificar las contraseñas de prueba con Argon2id. Cuando esté disponible el inicio de sesión de HU-03, confirmar que ambas cuentas pueden entrar y reciben el rol correcto.

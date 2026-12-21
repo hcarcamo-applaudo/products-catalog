@@ -14,7 +14,7 @@
 # Process 
 - Analize the users requeriment/task/spec 
 - Ask to the user for any clarification you need
-- Delegate a subagent to implement a specific change
+- Delegate a subagent to implement a specific change. Work each spec in a different branch folling feat/spec-XXX
 - After implementation, verify that the implementation completes the acceptance criteria for the task
 - After each task, run test coverage.
 - Then update the task/spec state in the spec and plan. 

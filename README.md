@@ -17,10 +17,23 @@ pnpm --dir backend start
 
 El servidor escucha en `127.0.0.1:3000` por defecto. Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo.
 
-## Pruebas
+## Carga del catálogo
 
-Usa una base local de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.
+Después de compilar y aplicar las migraciones:
 
 ```sh
-TEST_DATABASE_URL='postgresql://prueba:prueba123@localhost:5432/productos_upc' pnpm --dir backend test:coverage
+pnpm --dir backend catalog:import
+pnpm --dir backend catalog:import --apply
+```
+
+El primer comando solo muestra la conciliación y las altas, cambios y bajas previstas. El segundo las aplica en una transacción. Ambos leen por defecto `data/productos.csv`; para usar otro archivo, agrega `--file /ruta/archivo.csv`.
+
+En una base vacía, el CSV entregado debe conciliar 120 filas: 107 productos elegibles, 1 duplicado exacto y 12 pendientes, con 6 categorías y 19 subcategorías. Las posiciones de filas del reporte se cuentan desde 1 después del encabezado. Se conserva la evidencia de todas las filas al aplicar. **Reaplicar, incluso el mismo archivo, revierte las modificaciones del catálogo que no coincidan con el CSV y elimina los productos sin una fila elegible.** No se eliminan clasificaciones existentes. No hay un endpoint de carga.
+
+## Pruebas
+
+Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.
+
+```sh
+pnpm --dir backend test:coverage
 ```

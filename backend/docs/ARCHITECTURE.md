@@ -45,3 +45,7 @@ erDiagram
 ```
 
 La subcategoría se identifica por el par de códigos. El UPC es una cadena de doce dígitos y nunca se convierte a número. La evidencia de origen no depende de la existencia del producto en el catálogo operativo.
+
+## Lote CSV
+
+El comando valida argumentos y lee el archivo. El servicio concilia los candidatos elegibles con los productos actuales y el repositorio ejecuta las consultas. La vista previa solo lee; `--apply` recalcula la diferencia bajo un bloqueo que serializa las escrituras de catálogo y aplica tanto el reemplazo como la evidencia en una sola transacción. Las consultas normales pueden seguir leyendo el último estado confirmado.

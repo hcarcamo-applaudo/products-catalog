@@ -45,6 +45,7 @@ test('enforces UPC and composite classification while retaining evidence on dele
 
   await expect(products.insert({ ...record })).rejects.toMatchObject({ code: '23505', constraint: 'uq_products_upc' });
   await expect(products.insert({ ...record, upcCode: '123' })).rejects.toMatchObject({ code: '23514' });
+  await expect(products.insert({ ...record, upcCode: '012345678902\n' })).rejects.toMatchObject({ code: '23514' });
   await expect(products.insert({ ...record, upcCode: '012345678902', categoryCode: 'C' })).rejects.toMatchObject({ code: '23503' });
   await expect(products.insert({ ...record, upcCode: '012345678902', subCategoryCode: null })).rejects.toMatchObject({ code: '23502' });
 

@@ -19,6 +19,8 @@ class Environment {
   PORT = 3000;
 }
 
+export class InvalidEnvironmentError extends Error {}
+
 export function readEnvironment(env: NodeJS.ProcessEnv): Environment {
   const config = plainToInstance(Environment, {
     DATABASE_URL: env.DATABASE_URL,
@@ -26,7 +28,7 @@ export function readEnvironment(env: NodeJS.ProcessEnv): Environment {
   });
   const errors = validateSync(config);
   if (errors.length > 0) {
-    throw new Error(`Invalid environment variables: ${errors.map(({ property }) => property).join(', ')}`);
+    throw new InvalidEnvironmentError(`Invalid environment variables: ${errors.map(({ property }) => property).join(', ')}`);
   }
   return config;
 }

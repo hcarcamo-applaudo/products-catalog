@@ -23,7 +23,7 @@ La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define 
 | Task | Spec | Area | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | [TASK-001](../tasks/TASK-001.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | None | Done | Migración y reversión verificadas en PostgreSQL 16, incluidas restricciones y trazabilidad. |
-| [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Not started | Vista previa, reemplazo explícito y conciliación. |
+| [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Done | Verificados los conteos del CSV, la recarga, la reversión ante fallos y las escrituras concurrentes en PostgreSQL 16. |
 | [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Not started | Integra las cuentas de prueba y los roles al procedimiento local; contraseñas con Argon2id. |
 | [TASK-004](../tasks/TASK-004.md) | [SPEC-003](../specs/SPEC-003.md) | Backend | [TASK-003](../tasks/TASK-003.md) | Not started | API de ingreso, Bearer, renovación y revocación. |
 | [TASK-005](../tasks/TASK-005.md) | [SPEC-003](../specs/SPEC-003.md) | Frontend | [TASK-004](../tasks/TASK-004.md) | Not started | Sesión por cookies gestionada en Next.js. |

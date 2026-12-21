@@ -2,7 +2,9 @@ import { plainToInstance } from 'class-transformer';
 import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
 import type { DataSourceOptions } from 'typeorm';
 import { Category, Product, SubCategory } from '../catalog/catalog.entities.js';
+import { Role, User } from '../accounts/account.entities.js';
 import { CreateCatalog1760000000000 } from './migrations/1760000000000-create-catalog.js';
+import { CreateAccounts1760000001000 } from './migrations/1760000001000-create-accounts.js';
 
 class Environment {
   @IsUrl({
@@ -37,8 +39,8 @@ export function databaseOptions(env: NodeJS.ProcessEnv) {
   return {
     type: 'postgres',
     url: readEnvironment(env).DATABASE_URL,
-    entities: [Category, SubCategory, Product],
-    migrations: [CreateCatalog1760000000000],
+    entities: [Category, SubCategory, Product, Role, User],
+    migrations: [CreateCatalog1760000000000, CreateAccounts1760000001000],
     synchronize: false,
   } satisfies DataSourceOptions;
 }

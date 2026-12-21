@@ -4,15 +4,15 @@ Las cuatro historias obligatorias (HU-01, HU-03, HU-02 y HU-04) están refinadas
 
 Orden de desarrollo: primero backend en `backend/` (NestJS y PostgreSQL con el Compose existente), luego frontend en `frontend/` (React con Next.js). Dentro de cada fase, entregar por funcionalidad y verificar los criterios de la tarea antes de marcarla `Done`.
 
-La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define TypeScript y pnpm con versión local de Node.js; para el backend, REST, Swagger, TypeORM con migraciones y seeders, y `class-validator` con `class-transformer`. Vitest es la propuesta para pruebas unitarias; Jest sigue siendo un requisito explícito de la rúbrica de HU-E1.
+La [solución propuesta](../prompts/03-proposed-solution-and-refinement.md) define TypeScript y pnpm con versión local de Node.js; para el backend, REST, Swagger, TypeORM con migraciones y seeders, y `class-validator` con `class-transformer`. Vitest es la propuesta para pruebas unitarias; Jest sigue siendo un requisito explícito de la rúbrica de HU-E1.
 
 ## Specs
 
 | Spec | Prioridad | Refinamiento | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | In progress | HU-01: aprobados la carga parcial auditable y el reemplazo explícito por el CSV. El inicio de sesión se verifica al disponer de HU-03. |
+| [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | Blocked | Modelo, carga y hashes verificados. Falta verificar el inicio de sesión (AC-5) con [TASK-004](../tasks/TASK-004.md). |
 | [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-02: CRUD por REST, auditoría controlada por el servidor y CSV como excepción. |
-| [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md) | Not started | HU-03: acceso de 15 minutos, renovación máxima de 5 días y una sesión activa por usuario. |
+| [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Refinada | None | Not started | HU-03: acceso de 15 minutos, renovación máxima de 5 días y una sesión activa por usuario. Requiere las cuentas de TASK-003, ya aprovisionadas; no depende de la verificación de inicio de sesión de HU-01. |
 | [SPEC-004](../specs/SPEC-004.md) | Obligatoria | Refinada | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-04: manager de solo lectura, sin tablas de permisos configurables. |
 | [SPEC-005](../specs/SPEC-005.md) | Opcional | Borrador | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md), [SPEC-004](../specs/SPEC-004.md) | Not started | HU-E1: la rúbrica pide Jest; conservar este requisito al refinar. |
 | [SPEC-006](../specs/SPEC-006.md) | Opcional | Borrador | None | Not started | HU-E2: no requiere un catálogo cargado; la rúbrica pide integrar `/health` con Compose. |
@@ -24,7 +24,7 @@ La [solución propuesta](../prompts/proposed-solution-and-refinement.md) define 
 | --- | --- | --- | --- | --- | --- |
 | [TASK-001](../tasks/TASK-001.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | None | Done | Migración y reversión verificadas en PostgreSQL 16, incluidas restricciones y trazabilidad. |
 | [TASK-002](../tasks/TASK-002.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-001](../tasks/TASK-001.md) | Done | Verificados los conteos del CSV, la recarga, la reversión ante fallos y las escrituras concurrentes en PostgreSQL 16. |
-| [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Not started | Integra las cuentas de prueba y los roles al procedimiento local; contraseñas con Argon2id. |
+| [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Done | Verificados los dos roles, los hashes Argon2id y que repetir el comando conserva las cuentas existentes. |
 | [TASK-004](../tasks/TASK-004.md) | [SPEC-003](../specs/SPEC-003.md) | Backend | [TASK-003](../tasks/TASK-003.md) | Not started | API de ingreso, Bearer, renovación y revocación. |
 | [TASK-005](../tasks/TASK-005.md) | [SPEC-003](../specs/SPEC-003.md) | Frontend | [TASK-004](../tasks/TASK-004.md) | Not started | Sesión por cookies gestionada en Next.js. |
 | [TASK-006](../tasks/TASK-006.md) | [SPEC-002](../specs/SPEC-002.md) | Backend | [TASK-001](../tasks/TASK-001.md), [TASK-004](../tasks/TASK-004.md) | Not started | API del catálogo, CRUD autenticado y auditoría. |

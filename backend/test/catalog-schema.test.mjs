@@ -60,8 +60,10 @@ test('reverts and reapplies the catalog migration', async () => {
   const isolated = await createTestDatabase();
   try {
     await isolated.db.undoLastMigration();
+    expect(await isolated.db.query("SELECT to_regclass('users') AS relation")).toEqual([{ relation: null }]);
+    await isolated.db.undoLastMigration();
     expect(await isolated.db.query("SELECT to_regclass('products') AS relation")).toEqual([{ relation: null }]);
-    expect(await isolated.db.runMigrations()).toHaveLength(1);
+    expect(await isolated.db.runMigrations()).toHaveLength(2);
   } finally {
     await isolated.close();
   }

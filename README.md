@@ -12,10 +12,9 @@ docker compose up -d db --wait
 pnpm --dir backend install --frozen-lockfile
 pnpm --dir backend build
 pnpm --dir backend db:migrate
-pnpm --dir backend start
 ```
 
-El servidor escucha en `127.0.0.1:3000` por defecto. Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo.
+Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo. Para iniciar el servidor ejecuta `pnpm --dir backend start`; escucha en `127.0.0.1:3000` por defecto.
 
 ## Carga del catálogo
 
@@ -29,6 +28,16 @@ pnpm --dir backend catalog:import --apply
 El primer comando solo muestra la conciliación y las altas, cambios y bajas previstas. El segundo las aplica en una transacción. Ambos leen por defecto `data/productos.csv`; para usar otro archivo, agrega `--file /ruta/archivo.csv`.
 
 En una base vacía, el CSV entregado debe conciliar 120 filas: 107 productos elegibles, 1 duplicado exacto y 12 pendientes, con 6 categorías y 19 subcategorías. Las posiciones de filas del reporte se cuentan desde 1 después del encabezado. Se conserva la evidencia de todas las filas al aplicar. **Reaplicar, incluso el mismo archivo, revierte las modificaciones del catálogo que no coincidan con el CSV y elimina los productos sin una fila elegible.** No se eliminan clasificaciones existentes. No hay un endpoint de carga.
+
+## Cuentas de prueba
+
+Para completar la inicialización local, deja los nombres de usuario definidos en `.env.example` y coloca las contraseñas de prueba indicadas en el enunciado en `SEED_ADMIN_PASSWORD` y `SEED_MANAGER_PASSWORD` dentro de `.env`. No las pegues en comandos ni subas ese archivo al repositorio.
+
+```sh
+pnpm --dir backend db:seed
+```
+
+El comando informa cuántas cuentas creó o dejó intactas; no sobrescribe contraseñas en ejecuciones posteriores y está deshabilitado en producción. El inicio de sesión por HTTP queda para HU-03.
 
 ## Pruebas
 

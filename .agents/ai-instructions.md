@@ -28,3 +28,11 @@
     c. repository layer handles all database configuration and comunication. 
 3.  The database queries the selects the used data only.
 4. All incoming data (end-poins data, headers, env-variables) must be validated with class-validator. 
+
+# Frontend standars
+1. Min coverage 90%
+2. Use css modules
+3. Keep a component per file.
+4. Use Client side rendering to deliver content
+5. 
+

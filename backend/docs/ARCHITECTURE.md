@@ -80,4 +80,4 @@ El comando valida argumentos y lee el archivo. El servicio concilia los candidat
 
 El comando de cuentas de prueba lee la configuración de entorno. El servicio valida la configuración y genera hashes Argon2id; el repositorio inserta cuentas y roles en una transacción sin reemplazar registros existentes. El hash no se selecciona en consultas ordinarias.
 
-La API comprueba el Bearer y la vigencia de su sesión persistida en cada operación. El rol procede de la cuenta actual. La renovación reemplaza el hash en una sola sentencia condicional y no cambia la fecha límite.
+La API comprueba el Bearer y la vigencia de su sesión persistida en cada operación. El rol procede de la cuenta actual. Las [funciones auxiliares de `auth`](../src/auth/utils/refresh-token.ts) generan tokens de renovación de 32 bytes aleatorios codificados en base64url y calculan el hash SHA-256 que se almacena. La renovación reemplaza el hash en una sola sentencia condicional y no cambia la fecha límite.

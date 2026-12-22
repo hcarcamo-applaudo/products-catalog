@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -7,14 +7,7 @@ import type { LoginDto } from '../dtos/login.dto.js';
 import type { SessionTokensDto } from '../dtos/session-tokens.dto.js';
 import { SessionRepository } from '../repositories/session.repository.js';
 import type { Session } from '../repositories/session.repository.js';
-
-function digest(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
-}
-
-function newRefreshToken(): string {
-  return randomBytes(32).toString('base64url');
-}
+import { digestRefreshToken, newRefreshToken } from '../utils/refresh-token.js';
 
 @Injectable()
 export class SessionService {
@@ -30,19 +23,19 @@ export class SessionService {
     const sessionId = randomUUID();
     const expiresAt = new Date(Date.now() + sessionMilliseconds);
     const refreshToken = newRefreshToken();
-    await this.sessions.replace(account.id, sessionId, digest(refreshToken), expiresAt);
+    await this.sessions.replace(account.id, sessionId, digestRefreshToken(refreshToken), expiresAt);
     return this.issue({ ...account, sessionId, expiresAt }, refreshToken);
   }
 
   async refresh(currentToken: string): Promise<SessionTokensDto> {
     const refreshToken = newRefreshToken();
-    const session = await this.sessions.rotate(digest(currentToken), digest(refreshToken));
+    const session = await this.sessions.rotate(digestRefreshToken(currentToken), digestRefreshToken(refreshToken));
     if (!session) throw new UnauthorizedException('Sesión no válida');
     return this.issue(session, refreshToken);
   }
 
   logout(refreshToken: string): Promise<void> {
-    return this.sessions.revoke(digest(refreshToken));
+    return this.sessions.revoke(digestRefreshToken(refreshToken));
   }
 
   private async issue(session: Session, refreshToken: string): Promise<SessionTokensDto> {

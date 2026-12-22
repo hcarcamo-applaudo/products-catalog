@@ -10,6 +10,7 @@ import { ProductInputDto } from '../dtos/product-input.dto.js';
 import { ProductParamsDto } from '../dtos/product-params.dto.js';
 import { ProductDto } from '../dtos/product.dto.js';
 import { ProductsService } from '../services/products.service.js';
+import { ROLES } from '../../auth/constants/role.constants.js';
 
 const invalidProductId = { identificadorInvalido: { message: 'Identificador de producto inválido', error: 'Bad Request' } };
 const invalidProductInput = {
@@ -30,10 +31,10 @@ const ApiDuplicateUpc = () => ApiErrorResponse(409, 'El UPC ya está asignado a 
 @ApiSessionError()
 @ApiRoleError()
 @ApiUnexpectedError()
-@RequireRoles('admin', 'manager')
+@RequireRoles(ROLES.ADMIN, ROLES.MANAGER)
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly products: ProductsService) {}
+  constructor(private readonly products: ProductsService) { }
 
   @Get()
   @Header('Cache-Control', 'no-store')
@@ -55,7 +56,7 @@ export class ProductsController {
   }
 
   @Post()
-  @RequireRoles('admin')
+  @RequireRoles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Crear un producto', description: 'Requiere el rol admin.' })
   @ApiCreatedResponse({ type: ProductDto, description: 'Producto creado con su auditoría inicial.' })
   @ApiErrorResponse(400, 'Los datos del producto o su clasificación no son válidos.', invalidProductInput)
@@ -65,7 +66,7 @@ export class ProductsController {
   }
 
   @Put(':id')
-  @RequireRoles('admin')
+  @RequireRoles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Actualizar todos los campos editables de un producto', description: 'Requiere el rol admin.' })
   @ApiParam({ name: 'id', type: String, description: 'Identificador decimal positivo de PostgreSQL bigint.' })
   @ApiOkResponse({ type: ProductDto, description: 'Producto actualizado con su auditoría.' })
@@ -80,7 +81,7 @@ export class ProductsController {
 
   @Delete(':id')
   @HttpCode(204)
-  @RequireRoles('admin')
+  @RequireRoles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Eliminar un producto', description: 'Requiere el rol admin.' })
   @ApiParam({ name: 'id', type: String, description: 'Identificador decimal positivo de PostgreSQL bigint.' })
   @ApiNoContentResponse({ description: 'Producto eliminado.' })
@@ -96,10 +97,10 @@ export class ProductsController {
 @ApiSessionError()
 @ApiRoleError()
 @ApiUnexpectedError()
-@RequireRoles('admin', 'manager')
+@RequireRoles(ROLES.ADMIN, ROLES.MANAGER)
 @Controller('categories')
 export class CategoriesController {
-  constructor(private readonly products: ProductsService) {}
+  constructor(private readonly products: ProductsService) { }
 
   @Get()
   @Header('Cache-Control', 'no-store')

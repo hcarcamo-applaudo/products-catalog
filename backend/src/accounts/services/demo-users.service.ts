@@ -3,6 +3,7 @@ import { Exclude, Expose, plainToInstance } from 'class-transformer';
 import { IsEmail, Matches, MaxLength, validateSync } from 'class-validator';
 import { InvalidEnvironmentError } from '../../database/database.config.js';
 import { DemoUsersRepository } from '../repositories/demo-users.repository.js';
+import { ROLES } from '../../auth/constants/role.constants.js';
 
 @Exclude()
 class DemoAccountSettings {
@@ -46,12 +47,12 @@ export function demoAccountSettings(env: NodeJS.ProcessEnv) {
 }
 
 export class DemoUsersService {
-  constructor(private readonly repository: DemoUsersRepository) {}
+  constructor(private readonly repository: DemoUsersRepository) { }
 
   async seed(settings: DemoAccountSettings) {
     const accounts = [
-      { role: 'admin', username: settings.SEED_ADMIN_USERNAME, password: settings.SEED_ADMIN_PASSWORD },
-      { role: 'manager', username: settings.SEED_MANAGER_USERNAME, password: settings.SEED_MANAGER_PASSWORD },
+      { role: ROLES.ADMIN, username: settings.SEED_ADMIN_USERNAME, password: settings.SEED_ADMIN_PASSWORD },
+      { role: ROLES.MANAGER, username: settings.SEED_MANAGER_USERNAME, password: settings.SEED_MANAGER_PASSWORD },
     ];
     const entries = await Promise.all(accounts.map(async ({ role, username, password }) => ({
       role,

@@ -2,13 +2,13 @@ import 'reflect-metadata';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { DataSource, QueryFailedError } from 'typeorm';
-import { databaseOptions, InvalidEnvironmentError } from '../database/database.config.js';
+import { databaseOptions, InvalidEnvironmentError } from '../../database/database.config.js';
+import { CatalogImportService } from '../services/catalog-import.service.js';
 import { CatalogInputError, parseCatalogCsv } from './catalog-csv.js';
-import { CatalogImportService } from './services/catalog-import.service.js';
 
 try {
   const { values } = parseArgs({ options: { file: { type: 'string' }, apply: { type: 'boolean' } } });
-  const path = values.file ?? new URL('../../../data/productos.csv', import.meta.url);
+  const path = values.file ?? new URL('../../../../data/productos.csv', import.meta.url);
   const source = parseCatalogCsv(await readFile(path));
   const db = new DataSource(databaseOptions(process.env));
   await db.initialize();

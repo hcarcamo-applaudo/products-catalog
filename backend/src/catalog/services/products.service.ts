@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { pgMaxBigint } from '../constants/catalog.constants.js';
-import type { ProductDto, ProductInputDto } from '../dtos/product.dto.js';
+import type { ProductInputDto } from '../dtos/product-input.dto.js';
+import type { ProductDto } from '../dtos/product.dto.js';
 import type { Product } from '../entities/catalog.entities.js';
 import { ProductsRepository } from '../repositories/products.repository.js';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { parseCatalogCsv } from '../dist/catalog/catalog-csv.js';
+import { parseCatalogCsv } from '../dist/catalog/utils/catalog-csv.js';
 
 const header = 'Id,UpcDescription,UpcCode,CategoryCode,SubCategoryCode,DateAdded,UpdatedDate,AddedBy,ModifiedBy';
 const date = '2026-01-15T14:30:00Z';

@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
+import { EntityNotFoundError } from 'typeorm';
+import { Product } from '../dist/catalog/entities/catalog.entities.js';
+import { ProductsRepository } from '../dist/catalog/repositories/products.repository.js';
 import { createHttpApp } from './http-app.mjs';
 
 let env;
@@ -67,9 +70,6 @@ test('gives both roles the same reads and rejects manager writes without changin
   } finally {
     await http.delete(`/products/${saved.id}`).set('Authorization', adminAuth).expect(204);
   }
-
-  const docs = await http.get('/docs-json').expect(200);
-  expect(docs.body.paths['/products/{id}'].delete.responses['204']).toBeDefined();
 });
 
 test('denies catalog reads and writes without a credential or with an expired or revoked session', async () => {
@@ -146,4 +146,73 @@ test('returns an incident ID instead of internal diagnostics on unexpected datab
   } finally {
     await db.query('ALTER TABLE temporarily_unavailable RENAME TO products');
   }
+});
+
+test('maps TypeORM entity-not-found errors to a safe public 404', async () => {
+  const { app, http, admin } = env;
+  const { authorization } = await login(admin);
+  const find = vi.spyOn(app.get(ProductsRepository), 'find')
+    .mockRejectedValueOnce(new EntityNotFoundError(Product, { id: 'internal-query-criteria' }));
+  try {
+    await http.get('/products/1').set('Authorization', authorization).expect(404, {
+      statusCode: 404, error: 'Not Found', message: 'Recurso no encontrado',
+    });
+  } finally {
+    find.mockRestore();
+  }
+});
+
+test('publishes OpenAPI operations and public error examples for every endpoint', async () => {
+  const { http } = env;
+  const { body: { paths } } = await http.get('/docs-json').expect(200);
+  const routes = {
+    '/auth/login': { post: [200, 400, 401, 429, 500] },
+    '/auth/refresh': { post: [200, 400, 401, 500] },
+    '/auth/logout': { post: [204, 400, 500] },
+    '/auth/session': { get: [200, 401, 500] },
+    '/products': { get: [200, 401, 403, 500], post: [201, 400, 401, 403, 409, 500] },
+    '/products/{id}': {
+      get: [200, 400, 401, 403, 404, 500],
+      put: [200, 400, 401, 403, 404, 409, 500],
+      delete: [204, 400, 401, 403, 404, 500],
+    },
+    '/categories': { get: [200, 401, 403, 500] },
+    '/categories/{categoryCode}/subcategories': { get: [200, 400, 401, 403, 500] },
+    '/docs': { get: [200] },
+    '/docs-json': { get: [200] },
+    '/docs-yaml': { get: [200] },
+  };
+  expect(Object.keys(paths).sort()).toEqual(Object.keys(routes).sort());
+  for (const [path, operations] of Object.entries(routes)) {
+    expect(Object.keys(paths[path]).sort()).toEqual(Object.keys(operations).sort());
+    for (const [method, statuses] of Object.entries(operations)) {
+      const { summary, responses, security, requestBody } = paths[path][method];
+      expect(summary).toMatch(/\S/);
+      const requiresBearer = path === '/auth/session' || /^\/(products|categories)/.test(path);
+      expect(security ?? []).toEqual(requiresBearer ? [{ bearer: [] }] : []);
+      if (method === 'post' || method === 'put') {
+        expect(requestBody.content['application/json'].schema.$ref).toMatch(/^#\/components\/schemas\//);
+      }
+      expect(Object.keys(responses).map(Number)).toEqual(statuses);
+      for (const status of statuses.filter((code) => code >= 400)) {
+        const response = responses[status];
+        expect(response.description).toMatch(/\S/);
+        const examples = Object.values(response.content['application/json'].examples);
+        expect(examples.length).toBeGreaterThan(0);
+        for (const { value } of examples) {
+          expect(value.statusCode).toBe(status);
+          expect(value.message).toBeTruthy();
+        }
+      }
+    }
+  }
+
+  const missingCredentials = await http.get('/products').expect(401);
+  expect(paths['/products'].get.responses[401].content['application/json'].examples.sinCredencial.value)
+    .toEqual(missingCredentials.body);
+  const invalidSession = await http.get('/auth/session').set('Authorization', 'Bearer invalid').expect(401);
+  expect(paths['/auth/session'].get.responses[401].content['application/json'].examples.sesionInvalida.value)
+    .toEqual(invalidSession.body);
+  await http.get('/docs').expect(200).expect('Content-Type', /text\/html/);
+  await http.get('/docs-yaml').expect(200).expect('Content-Type', /text\/yaml/);
 });

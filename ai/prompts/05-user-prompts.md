@@ -36,3 +36,11 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 
 > refactors a backend:
 > - en cada modulo crea las subcarpetas dtos, entities, repositories, services, controllers, providers, constants, guards. Solo si el modulo cuenta con alguo de estos.
+
+> Backend:
+> - Add NotFoundExceptionFilter for EntityNotFoundError from typeORM
+> - Add Swagger documentation for all end-points
+> - Move type Role to constants directory
+> - Split dto classes in single files. Keep it inside the same file when they are included in another class an they are not exported.
+> - Add Error messages to each end-point.
+> - move catalog-csv.ts and import-cli to an utils directory inside catalog.

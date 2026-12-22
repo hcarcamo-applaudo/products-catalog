@@ -3,7 +3,8 @@ import { hash, verify } from '@node-rs/argon2';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { accessSeconds, sessionMilliseconds } from '../constants/session.constants.js';
-import type { LoginDto, SessionTokensDto } from '../dtos/auth.dto.js';
+import type { LoginDto } from '../dtos/login.dto.js';
+import type { SessionTokensDto } from '../dtos/session-tokens.dto.js';
 import { SessionRepository } from '../repositories/session.repository.js';
 import type { Session } from '../repositories/session.repository.js';
 

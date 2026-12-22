@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { CsvError, parse } from 'csv-parse/sync';
-import { catalogCsvHeader } from './constants/catalog.constants.js';
-import type { Product } from './entities/catalog.entities.js';
+import { catalogCsvHeader } from '../constants/catalog.constants.js';
+import type { Product } from '../entities/catalog.entities.js';
 
 function isUpc(value: string): boolean {
   return value.length === 12 && /^[0-9]{12}$/.test(value);

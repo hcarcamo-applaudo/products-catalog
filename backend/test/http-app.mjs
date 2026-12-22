@@ -4,7 +4,7 @@ import request from 'supertest';
 import { AppModule } from '../dist/app.module.js';
 import { DemoUsersRepository } from '../dist/accounts/repositories/demo-users.repository.js';
 import { DemoUsersService, demoAccountSettings } from '../dist/accounts/services/demo-users.service.js';
-import { configureHttp } from '../dist/http/http.config.js';
+import { configureHttp } from '../dist/config/http/http.config.js';
 import { createTestDatabase } from './postgres.mjs';
 
 export async function createHttpApp() {

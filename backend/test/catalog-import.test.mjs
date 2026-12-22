@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { CatalogImportService } from '../dist/catalog/services/catalog-import.service.js';
-import { parseCatalogCsv } from '../dist/catalog/catalog-csv.js';
+import { parseCatalogCsv } from '../dist/catalog/utils/catalog-csv.js';
 import { Product } from '../dist/catalog/entities/catalog.entities.js';
 import { createTestDatabase } from './postgres.mjs';
 

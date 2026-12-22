@@ -30,3 +30,4 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 2. «Apply these refactors and update the /ai/readme.md with user promps» — [registro de uso de IA](../README.md).
 3. «add localhost to allowed origins»
 4. «continua con la siguiente task» — [TASK-008](../tasks/TASK-008.md).
+5. «continua con la task-009» — [TASK-009](../tasks/TASK-009.md).

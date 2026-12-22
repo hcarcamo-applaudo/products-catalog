@@ -58,7 +58,7 @@ pnpm --dir frontend dev
 
 Abre `http://localhost:3001` o `http://127.0.0.1:3001`. Para un `APP_ORIGIN` local con cualquiera de esos dos hosts, se acepta también el otro con el mismo protocolo y puerto. Para otros hosts se exige el origen exacto. Si cambias el origen de la API o del navegador, actualiza `API_ORIGIN` y `APP_ORIGIN` en `.env`. Next.js gestiona las cookies y no publica el secreto de firma ni los tokens.
 
-En `/products` puedes consultar el catálogo y abrir el detalle con la auditoría en UTC. Inicia sesión como `admin` para crear o editar productos desde el formulario, o para eliminarlos desde su detalle. Los selectores usan las clasificaciones del catálogo cargado y los cambios en la auditoría los registra la API.
+En `/products` puedes consultar el catálogo y abrir el detalle con la auditoría en UTC. Como `manager`, puedes consultar los mismos datos que `admin`, pero no tienes acceso a formularios ni a acciones de escritura. Inicia sesión como `admin` para crear o editar productos desde el formulario, o para eliminarlos desde su detalle. Los selectores usan las clasificaciones del catálogo cargado y los cambios en la auditoría los registra la API.
 
 ## Pruebas
 

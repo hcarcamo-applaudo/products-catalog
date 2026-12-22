@@ -175,3 +175,100 @@ test('keeps the form on a database conflict and shows incidents and missing prod
     if (exists) expect((await page.request.delete(`${productsApi}/${id}`, { headers: origin })).status()).toBe(204);
   }
 });
+
+test('manager sees the same catalog and detail as admin without access to write controls or forms', async ({ page }) => {
+  const signIn = page.getByRole('heading', { name: 'Iniciar sesión' });
+  await page.goto('/products');
+  await expect(signIn).toBeVisible();
+
+  await login(page, 'MANAGER');
+  const products = await readProducts(page);
+  const [product] = products;
+  if (!product) throw new Error('La prueba requiere un catálogo con productos');
+  const table = page.getByRole('table');
+  const rows = table.getByRole('row');
+  await expect(table.getByRole('columnheader')).toHaveText([
+    'Descripción', 'UPC', 'Categoría', 'Subcategoría', 'Fecha de alta (UTC)', 'Fecha de modificación (UTC)',
+  ]);
+  await expect(rows).toHaveCount(products.length + 1);
+  const managerRows = await rows.allTextContents();
+  const create = page.getByRole('link', { name: 'Nuevo producto' });
+  const edit = page.getByRole('link', { name: 'Editar producto' });
+  const remove = page.getByRole('button', { name: 'Eliminar producto' });
+  const save = page.getByRole('button', { name: 'Guardar producto' });
+  await expect(create).toHaveCount(0);
+
+  const row = rows.filter({ has: page.getByRole('cell', { name: product.upcCode, exact: true }) });
+  await expect(row.getByRole('cell')).toHaveText([
+    product.upcDescription, product.upcCode, product.categoryCode, product.subCategoryCode,
+    product.dateAdded, product.updatedDate ?? '—',
+  ]);
+  await row.getByRole('link').click();
+  const detail = page.getByRole('region', { name: 'Datos del producto' });
+  const detailValues = [
+    product.upcCode, product.categoryCode, product.subCategoryCode, product.dateAdded,
+    product.addedBy, product.updatedDate ?? '—', product.modifiedBy ?? '—',
+  ];
+  await expect(detail.locator('dd')).toHaveText(detailValues);
+  await expect(edit).toHaveCount(0);
+  await expect(remove).toHaveCount(0);
+
+  for (const path of ['/products/new', `/products/${product.id}/edit`]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'Acceso restringido' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText('Tu cuenta solo puede consultar productos.');
+    await expect(save).toHaveCount(0);
+    await expect(page.getByLabel('Descripción')).toHaveCount(0);
+  }
+
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(signIn).toBeVisible();
+  await page.goto(`/products/${product.id}/edit`);
+  await expect(signIn).toBeVisible();
+  await expect(save).toHaveCount(0);
+
+  await login(page);
+  await expect(rows).toHaveText(managerRows);
+  await expect(create).toBeVisible();
+  await row.getByRole('link').click();
+  await expect(detail.locator('dd')).toHaveText(detailValues);
+  await expect(edit).toBeVisible();
+  await expect(remove).toBeVisible();
+  await edit.click();
+  await expect(save).toBeEnabled();
+  await page.getByRole('link', { name: 'Volver al catálogo' }).click();
+  await openNewProduct(page);
+  await expect(save).toBeEnabled();
+});
+
+test('shows a write denial without a successful save or session recovery', async ({ page }) => {
+  await login(page);
+  const [product] = await readProducts(page);
+  if (!product) throw new Error('La prueba requiere un catálogo con productos');
+  const editPath = `/products/${product.id}/edit`;
+  await page.goto(editPath);
+  const description = page.getByLabel('Descripción');
+  await expect(description).toHaveValue(product.upcDescription);
+  await description.fill('Edición no autorizada');
+  const save = page.getByRole('button', { name: 'Guardar producto' });
+  await expect(save).toBeEnabled();
+
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/auth/') || request.method() === 'PUT') requests.push(path);
+  });
+  const target = `${productsApi}/${product.id}`;
+  await page.route(`**${target}`, (route) => route.fulfill({
+    status: 403, json: { statusCode: 403, message: 'Rol no autorizado' },
+  }), { times: 1 });
+  await save.click();
+
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('Rol no autorizado');
+  await expect(page).toHaveURL(editPath);
+  await expect(description).toHaveValue('Edición no autorizada');
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  await expect(save).toBeEnabled();
+  expect(requests).toEqual([target]);
+  expect((await readProducts(page)).find(({ id }) => id === product.id)).toEqual(product);
+});

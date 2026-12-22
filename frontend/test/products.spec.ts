@@ -1,16 +1,20 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { Product, ProductFields } from '../src/catalog-client';
+import type { Product, ProductFields, ProductPage } from '../src/catalog-client';
 import { demoCredentials, login } from './session-fixtures';
 
 const productsApi = '/api/catalog/products';
 const isoUtc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
-async function readProducts(page: Page): Promise<Product[]> {
-  const response = await page.request.get(productsApi);
+async function readProductPage(page: Page, params: Record<string, number | string> = {}): Promise<ProductPage> {
+  const response = await page.request.get(productsApi, { params });
   expect(response.status()).toBe(200);
   return response.json();
+}
+
+async function readProducts(page: Page) {
+  return (await readProductPage(page)).items;
 }
 
 function unusedUpc(products: Product[]) {
@@ -48,6 +52,7 @@ test('admin validates, creates, edits without changing UPC and confirms deletion
     if (new URL(request.url()).pathname.startsWith(productsApi) && request.method() !== 'GET') mutations.push(request.method());
   });
   await expect(page.getByRole('row')).toHaveCount(products.length + 1);
+  const { items: [offPageProduct] } = await readProductPage(page, { page: 2 });
   await openNewProduct(page);
   const alert = page.getByRole('main').getByRole('alert');
   const save = page.getByRole('button', { name: 'Guardar producto' });
@@ -56,7 +61,7 @@ test('admin validates, creates, edits without changing UPC and confirms deletion
     'Selecciona una categoría.', 'Selecciona una subcategoría.']) {
     await expect(alert.filter({ hasText: message })).toBeVisible();
   }
-  await fillFields(page, { ...existing, upcDescription: description });
+  await fillFields(page, { ...offPageProduct, upcDescription: description });
   await save.click();
   await expect(alert).toHaveText('Ya existe un producto con este UPC.');
   expect(mutations).toEqual([]);
@@ -120,9 +125,36 @@ test('admin validates, creates, edits without changing UPC and confirms deletion
     await expect(row).toHaveCount(0);
     expect(mutations).toEqual(['POST', 'PUT', 'DELETE']);
   } finally {
-    const leftover = (await readProducts(page)).find((product) => product.upcCode === upc);
+    const { items: [leftover] } = await readProductPage(page, { upcCode: upc });
     if (leftover) expect((await page.request.delete(`${productsApi}/${leftover.id}`, { headers: { Origin: baseURL } })).status()).toBe(204);
   }
+});
+
+test('loads numbered pages from the API and jumps directly to the last page', async ({ page }) => {
+  await login(page, 'MANAGER');
+  const first = await readProductPage(page);
+  const pageCount = Math.ceil(first.total / first.pageSize);
+  expect(pageCount).toBeGreaterThan(2);
+  const nav = page.getByRole('navigation', { name: 'Paginación del catálogo' });
+  const rows = page.getByRole('table').locator('tbody tr');
+  const previous = nav.getByRole('button', { name: 'Anterior' });
+  const next = nav.getByRole('button', { name: 'Siguiente' });
+  const expectPage = async (number: number) => {
+    const { items } = await readProductPage(page, { page: number });
+    await expect(nav.getByText(`Página ${number} de ${pageCount} · Total: ${first.total}`)).toBeVisible();
+    await expect(rows).toHaveCount(items.length);
+    await expect(page.locator('tbody tr td:nth-child(2)')).toHaveText(items.map(({ upcCode }) => upcCode));
+  };
+  await expectPage(1);
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expectPage(2);
+  await previous.click();
+  await expectPage(1);
+  await nav.getByLabel('Ir a la página').fill(String(pageCount));
+  await nav.getByRole('button', { name: 'Ir', exact: true }).click();
+  await expectPage(pageCount);
+  await expect(next).toBeDisabled();
 });
 
 test('keeps the form on a database conflict and shows incidents and missing products', async ({ page, baseURL }) => {
@@ -145,6 +177,8 @@ test('keeps the form on a database conflict and shows incidents and missing prod
   try {
     const alert = page.getByRole('main').getByRole('alert');
     const save = page.getByRole('button', { name: 'Guardar producto' });
+    await page.route((url) => url.pathname === productsApi && url.searchParams.get('upcCode') === fields.upcCode,
+      (route) => route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 1 } }), { times: 2 });
     const conflict = page.waitForResponse((item) => item.url().endsWith(productsApi) && item.request().method() === 'POST');
     await save.click();
     expect((await conflict).status()).toBe(409);

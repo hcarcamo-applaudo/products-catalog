@@ -18,8 +18,15 @@ export interface Product extends ProductFields {
   modifiedBy: string | null;
 }
 
+export interface ProductPage {
+  items: Product[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export type ProductScreen =
-  | { kind: 'list'; notice: string }
+  | { kind: 'list'; notice: string; showLastPage: boolean }
   | { kind: 'create' }
   | { kind: 'detail'; id: string }
   | { kind: 'edit'; id: string };

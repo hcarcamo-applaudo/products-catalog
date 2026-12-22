@@ -87,6 +87,20 @@ En `/products` puedes consultar el catálogo y abrir el detalle con la auditorí
 
 Las rutas inexistentes y los productos que ya no existen muestran una página de no encontrado. Si entras a una ruta protegida sin una sesión válida, se te envía a `/login`; si ya iniciaste sesión pero tu rol no permite abrir la página, verás «Acceso restringido» sin cerrar la sesión.
 
+El catálogo usa TanStack Table para mostrar 25 productos por página. La barra inferior muestra el total y permite avanzar, retroceder o escribir el número de página al que quieres saltar.
+
+### Paginación de la API
+
+Ejemplo: `GET /products?page=2&pageSize=25`. La ruta requiere un token Bearer y admite los siguientes parámetros opcionales:
+
+| Parámetro | Valor predeterminado | Descripción |
+| --- | --- | --- |
+| `page` | `1` | Número de página, empezando en 1. |
+| `pageSize` | `25` | Cantidad de productos por página, de 1 a 100. |
+| `upcCode` | Sin filtro | UPC exacto de 12 dígitos. |
+
+La respuesta ahora es `{ items, total, page, pageSize }` en lugar de un arreglo. `items` contiene solo los productos de la página solicitada, ordenados por ID; `total` cuenta todos los productos que coinciden con el filtro, antes de paginar. Si la página está fuera del rango disponible, la API devuelve `200` con `items: []`. Los parámetros inválidos devuelven `400`. Consulta el contrato en [Swagger](http://localhost:3000/docs).
+
 ## Pruebas
 
 Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.

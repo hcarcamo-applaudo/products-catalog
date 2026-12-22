@@ -15,8 +15,18 @@ type ProductRecord = Omit<Product, 'subcategory'>;
 export class ProductsRepository {
   constructor(private readonly db: DataSource) {}
 
-  list(): Promise<ProductRecord[]> {
-    return this.db.query(`SELECT ${projection} FROM products ORDER BY product_id`);
+  list(offset: number, pageSize: number, upcCode?: string) {
+    const filter = upcCode === undefined ? '' : 'WHERE upc_code = $1';
+    const parameters = upcCode === undefined ? [] : [upcCode];
+    return this.db.transaction('REPEATABLE READ', async (manager) => {
+      const [count] = await manager.query<{ total: string }[]>(`SELECT COUNT(*) AS total FROM products ${filter}`, parameters);
+      const total = Number(count.total);
+      const items = offset >= total ? [] : await manager.query<ProductRecord[]>(`
+        SELECT ${projection} FROM products ${filter} ORDER BY product_id
+        LIMIT $${parameters.length + 1} OFFSET $${parameters.length + 2}
+      `, [...parameters, pageSize, offset]);
+      return { items, total };
+    });
   }
 
   async find(id: string): Promise<ProductRecord | undefined> {

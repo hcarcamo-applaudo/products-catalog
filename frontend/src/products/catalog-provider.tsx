@@ -1,23 +1,24 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { PaginationState } from '@tanstack/react-table';
 import { useCatalog } from '../catalog-client';
-import type { LoadCatalog, Product } from '../catalog-client';
+import type { LoadCatalog } from '../catalog-client';
 import type { SessionUser } from '../session-server';
 
 const CatalogContext = createContext<{
   admin: boolean;
   load: LoadCatalog;
-  products: Product[];
-  setProducts: (products: Product[]) => void;
+  pagination: PaginationState;
+  setPagination: Dispatch<SetStateAction<PaginationState>>;
 } | null>(null);
 
 export function CatalogProvider({ user, endSession, children }: {
   user: SessionUser; endSession: () => void; children: ReactNode;
 }) {
   const load = useCatalog(endSession);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 25 });
   const admin = user.role === 'admin';
-  const value = useMemo(() => ({ admin, load, products, setProducts }), [admin, load, products]);
+  const value = useMemo(() => ({ admin, load, pagination, setPagination }), [admin, load, pagination]);
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 

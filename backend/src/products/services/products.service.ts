@@ -1,8 +1,10 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import type { Product } from '../../catalog/entities/catalog.entities.js';
-import { pgMaxBigint } from '../constants/products.constants.js';
+import { defaultProductPageSize, pgMaxBigint } from '../constants/products.constants.js';
 import type { ProductInputDto } from '../dtos/product-input.dto.js';
+import type { ProductListQueryDto } from '../dtos/product-list-query.dto.js';
+import type { ProductPageDto } from '../dtos/product-page.dto.js';
 import type { ProductDto } from '../dtos/product.dto.js';
 import { ProductsRepository } from '../repositories/products.repository.js';
 
@@ -49,8 +51,9 @@ async function withCatalogConstraints<T>(operation: Promise<T>): Promise<T> {
 export class ProductsService {
   constructor(private readonly products: ProductsRepository) {}
 
-  async list() {
-    return (await this.products.list()).map(toDto);
+  async list({ page = 1, pageSize = defaultProductPageSize, upcCode }: ProductListQueryDto): Promise<ProductPageDto> {
+    const { items, total } = await this.products.list((page - 1) * pageSize, pageSize, upcCode);
+    return { items: items.map(toDto), total, page, pageSize };
   }
 
   async find(id: string) {

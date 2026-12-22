@@ -9,6 +9,7 @@ const product = {
   upcCode: '012345678901', upcDescription: 'Beans', categoryCode: 'A', subCategoryCode: 'X',
 };
 const utc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const firstPage = (items) => ({ items, total: items.length, page: 1, pageSize: 25 });
 
 beforeAll(async () => {
   env = await createHttpApp();
@@ -46,7 +47,7 @@ test('gives both roles the same reads and rejects manager writes without changin
   const { body: saved } = await http.post('/products').set('Authorization', adminAuth).send(product).expect(201);
 
   try {
-    const expected = [[saved], saved, [{ code: 'A' }, { code: 'B' }], [{ code: 'X' }]];
+    const expected = [firstPage([saved]), saved, [{ code: 'A' }, { code: 'B' }], [{ code: 'X' }]];
     for (const [index, path] of readPaths(saved.id).entries()) {
       await http.get(path).set('Authorization', adminAuth).expect(200, expected[index]);
       await http.get(path).set('Authorization', managerAuth).expect(200, expected[index]);
@@ -66,7 +67,7 @@ test('gives both roles the same reads and rejects manager writes without changin
     } finally {
       await db.query("UPDATE users SET role_id = (SELECT role_id FROM roles WHERE role_name = 'manager') WHERE username = $1", [manager.username]);
     }
-    await http.get('/products').set('Authorization', adminAuth).expect(200, [saved]);
+    await http.get('/products').set('Authorization', adminAuth).expect(200, firstPage([saved]));
   } finally {
     await http.delete(`/products/${saved.id}`).set('Authorization', adminAuth).expect(204);
   }
@@ -92,7 +93,7 @@ test('denies catalog reads and writes without a credential or with an expired or
   } finally {
     const { authorization: current } = await login(admin);
     try {
-      await http.get('/products').set('Authorization', current).expect(200, [saved]);
+      await http.get('/products').set('Authorization', current).expect(200, firstPage([saved]));
     } finally {
       await http.delete(`/products/${saved.id}`).set('Authorization', current).expect(204);
     }
@@ -119,7 +120,7 @@ test('validates input, resolves a concurrent UPC conflict, and maintains server-
 
   await http.get(`/products/${body.id}/delete`).set('Authorization', auth).expect(404);
   await http.get(`/products/${body.id}`).set('Authorization', managerAuth).expect(200, body);
-  await http.get('/products').set('Authorization', managerAuth).expect(200, [body]);
+  await http.get('/products').set('Authorization', managerAuth).expect(200, firstPage([body]));
   await http.get('/products/9223372036854775808').set('Authorization', auth).expect(400);
   await http.put(`/products/${body.id}`).set('Authorization', auth).send({ upcCode: product.upcCode }).expect(400);
   const updated = await http.put(`/products/${body.id}`).set('Authorization', auth)
@@ -145,6 +146,35 @@ test('returns an incident ID instead of internal diagnostics on unexpected datab
     });
   } finally {
     await db.query('ALTER TABLE temporarily_unavailable RENAME TO products');
+  }
+});
+
+test('returns bounded pages and an exact UPC filter with a consistent total', async () => {
+  const { http, db, manager } = env;
+  const { authorization } = await login(manager);
+  const inserted = await db.getRepository(Product).insert(Array.from({ length: 26 }, (_, index) => ({
+    ...product, upcCode: String(index + 1).padStart(12, '0'), addedBy: 'fixture',
+  })));
+  try {
+    const read = (query = '') => http.get(`/products${query}`).set('Authorization', authorization);
+    const { body: first } = await read().expect(200);
+    expect(first).toMatchObject({ total: 26, page: 1, pageSize: 25 });
+    expect(first.items.map(({ id }) => id)).toEqual(inserted.identifiers.slice(0, 25).map(({ id }) => id));
+    const lastId = inserted.identifiers[25].id;
+    const { body: second } = await read('?page=2').expect(200);
+    expect(second).toEqual({
+      items: [expect.objectContaining({ id: lastId })], total: 26, page: 2, pageSize: 25,
+    });
+    await read('?page=3').expect(200, { items: [], total: 26, page: 3, pageSize: 25 });
+    const { body: filtered } = await read('?upcCode=000000000026&pageSize=1').expect(200);
+    expect(filtered).toEqual({
+      items: [expect.objectContaining({ id: lastId, upcCode: '000000000026' })], total: 1, page: 1, pageSize: 1,
+    });
+    for (const query of ['page=0', 'page=1.5', 'page=1&page=2', 'page=2147483648', 'pageSize=101', 'pageSize=', 'upcCode=123']) {
+      await read(`?${query}`).expect(400);
+    }
+  } finally {
+    await db.getRepository(Product).delete(inserted.identifiers.map(({ id }) => id));
   }
 });
 
@@ -206,7 +236,7 @@ test('publishes OpenAPI operations and public error examples for every endpoint'
     '/auth/refresh': { post: [200, 400, 401, 500] },
     '/auth/logout': { post: [204, 400, 500] },
     '/auth/session': { get: [200, 401, 500] },
-    '/products': { get: [200, 401, 403, 500], post: [201, 400, 401, 403, 409, 500] },
+    '/products': { get: [200, 400, 401, 403, 500], post: [201, 400, 401, 403, 409, 500] },
     '/products/{id}': {
       get: [200, 400, 401, 403, 404, 500],
       put: [200, 400, 401, 403, 404, 409, 500],

@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.10",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "next build",
     "dev": "node --env-file-if-exists=../.env node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3001",
@@ -12,6 +14,7 @@
     "test:e2e": "node --env-file-if-exists=../.env node_modules/@playwright/test/cli.js test"
   },
   "dependencies": {
+    "@tanstack/react-table": "8.21.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

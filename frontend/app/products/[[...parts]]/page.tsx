@@ -18,5 +18,6 @@ export default async function Products({
   return <ProductsScreen screen={{
     kind: 'list',
     notice: notice === 'created' || notice === 'updated' || notice === 'deleted' ? notices[notice] : '',
+    showLastPage: notice === 'created',
   }} />;
 }

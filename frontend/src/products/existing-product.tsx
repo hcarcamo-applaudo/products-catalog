@@ -6,8 +6,8 @@ import { ForbiddenResource } from './forbidden-resource';
 import { ProductDetail } from './product-detail';
 import { ProductForm } from './product-form';
 
-export function ExistingProduct({ id, edit, load, admin, products }: {
-  id: string; edit: boolean; load: LoadCatalog; admin: boolean; products: Product[];
+export function ExistingProduct({ id, edit, load, admin }: {
+  id: string; edit: boolean; load: LoadCatalog; admin: boolean;
 }) {
   const { data, error, errorStatus, retry } = useCatalogQuery<Product>(load, `/products/${id}`);
   if (errorStatus === 404) return <NotFoundMessage message={error} />;
@@ -17,6 +17,6 @@ export function ExistingProduct({ id, edit, load, admin, products }: {
     {error ? <CatalogErrorMessage message={error} retry={retry} /> : <p role="status">Cargando producto…</p>}
   </>;
   return edit
-    ? <ProductForm load={load} product={data} products={products} />
+    ? <ProductForm load={load} product={data} />
     : <ProductDetail product={data} load={load} admin={admin} />;
 }

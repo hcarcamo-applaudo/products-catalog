@@ -12,6 +12,7 @@ erDiagram
   SUB_CATEGORIES ||--o{ PRODUCTS : contiene
   CATALOG_SOURCES ||--o{ CATALOG_SOURCE_ROWS : documenta
   ROLES ||--o{ USERS : autoriza
+  USERS ||--o| AUTH_SESSIONS : inicia
 
   CATEGORIES {
     text code PK
@@ -53,6 +54,12 @@ erDiagram
     text password_hash
     integer role_id FK
   }
+  AUTH_SESSIONS {
+    uuid id PK
+    integer user_id FK,UK
+    text refresh_hash UK
+    timestamptz expires_at
+  }
 ```
 
 La subcategoría se identifica por el par de códigos. El UPC es una cadena de doce dígitos y nunca se convierte a número. La evidencia de origen no depende de la existencia del producto en el catálogo operativo.
@@ -63,4 +70,6 @@ El comando valida argumentos y lee el archivo. El servicio concilia los candidat
 
 ## Aprovisionamiento local
 
-El comando de cuentas de prueba lee la configuración de entorno. El servicio valida la configuración y genera hashes Argon2id; el repositorio inserta cuentas y roles en una transacción sin reemplazar registros existentes. El hash no se selecciona en consultas ordinarias. La autenticación HTTP se agrega en HU-03.
+El comando de cuentas de prueba lee la configuración de entorno. El servicio valida la configuración y genera hashes Argon2id; el repositorio inserta cuentas y roles en una transacción sin reemplazar registros existentes. El hash no se selecciona en consultas ordinarias.
+
+La API comprueba el Bearer y la vigencia de su sesión persistida en cada operación. El rol procede de la cuenta actual. La renovación reemplaza el hash en una sola sentencia condicional y no cambia la fecha límite.

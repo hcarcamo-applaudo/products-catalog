@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { randomBytes } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../dist/app.module.js';
@@ -15,7 +16,9 @@ test('configures and closes the Nest database and rejects invalid startup settin
     .toThrow('Invalid environment variables: DATABASE_URL, PORT');
   expect(readEnvironment({ DATABASE_URL: process.env.TEST_DATABASE_URL, PORT: '1234' }).PORT).toBe(1234);
   const priorUrl = process.env.DATABASE_URL;
+  const priorSecret = process.env.JWT_SECRET;
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+  process.env.JWT_SECRET = randomBytes(32).toString('base64');
   try {
     const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
     try {
@@ -26,6 +29,8 @@ test('configures and closes the Nest database and rejects invalid startup settin
   } finally {
     if (priorUrl === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = priorUrl;
+    if (priorSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = priorSecret;
   }
 });
 
@@ -60,10 +65,12 @@ test('reverts and reapplies the catalog migration', async () => {
   const isolated = await createTestDatabase();
   try {
     await isolated.db.undoLastMigration();
+    expect(await isolated.db.query("SELECT to_regclass('auth_sessions') AS relation")).toEqual([{ relation: null }]);
+    await isolated.db.undoLastMigration();
     expect(await isolated.db.query("SELECT to_regclass('users') AS relation")).toEqual([{ relation: null }]);
     await isolated.db.undoLastMigration();
     expect(await isolated.db.query("SELECT to_regclass('products') AS relation")).toEqual([{ relation: null }]);
-    expect(await isolated.db.runMigrations()).toHaveLength(2);
+    expect(await isolated.db.runMigrations()).toHaveLength(3);
   } finally {
     await isolated.close();
   }

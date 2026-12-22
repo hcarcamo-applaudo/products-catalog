@@ -16,6 +16,14 @@ pnpm --dir backend db:migrate
 
 Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo. Para iniciar el servidor ejecuta `pnpm --dir backend start`; escucha en `127.0.0.1:3000` por defecto.
 
+Después de cambiar una entidad, genera la migración contra una base local con las migraciones existentes aplicadas:
+
+```sh
+pnpm --dir backend migration:gen src/database/migrations/NombreDelCambio
+```
+
+Revisa el SQL generado y vuelve a compilar antes de aplicarlo. El `DataSource` descubre las migraciones compiladas automáticamente.
+
 ## Carga del catálogo
 
 Después de compilar y aplicar las migraciones:
@@ -37,7 +45,7 @@ Para completar la inicialización local, deja los nombres de usuario definidos e
 pnpm --dir backend db:seed
 ```
 
-El comando informa cuántas cuentas creó o dejó intactas; no sobrescribe contraseñas en ejecuciones posteriores y está deshabilitado en producción. El inicio de sesión por HTTP queda para HU-03.
+El comando informa cuántas cuentas creó o dejó intactas; no sobrescribe contraseñas en ejecuciones posteriores y está deshabilitado en producción. Configura también `JWT_SECRET` en `.env` antes de iniciar la API (genera uno con `openssl rand -base64 32`). El contrato de ingreso, renovación y revocación se puede consultar en `/docs`.
 
 ## Pruebas
 

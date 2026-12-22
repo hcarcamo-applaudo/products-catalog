@@ -38,7 +38,9 @@ export async function createTestDatabase() {
   try {
     await db.initialize();
     await db.runMigrations();
-    return { db, close };
+    const connectionUrl = new URL(url);
+    connectionUrl.searchParams.set('options', `-c search_path=${schema}`);
+    return { db, close, connectionUrl: connectionUrl.href };
   } catch (error) {
     await close();
     throw error;

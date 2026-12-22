@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { authMessage, currentUser, signOut } from './session-client';
 import type { SessionUser } from './session-server';
@@ -12,7 +12,7 @@ export function SessionGate({ children }: { children: (user: SessionUser, endSes
   const [message, setMessage] = useState('');
   const [checking, setChecking] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
-  const endSession = () => router.replace('/login');
+  const endSession = useCallback(() => router.replace('/login'), [router]);
 
   useEffect(() => {
     let active = true;

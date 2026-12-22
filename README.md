@@ -58,6 +58,8 @@ pnpm --dir frontend dev
 
 Abre `http://127.0.0.1:3001`. Si cambias el origen de la API o del navegador, actualiza `API_ORIGIN` y `APP_ORIGIN` en `.env`. Next.js gestiona las cookies y no publica el secreto de firma ni los tokens.
 
+En `/products` puedes consultar el catálogo y abrir el detalle con la auditoría en UTC. Inicia sesión como `admin` para crear o editar productos desde el formulario, o para eliminarlos desde su detalle. Los selectores usan las clasificaciones del catálogo cargado y los cambios en la auditoría los registra la API.
+
 ## Pruebas
 
 Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.
@@ -66,4 +68,4 @@ Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas
 pnpm --dir backend test:coverage
 ```
 
-Para las pruebas de navegador, instala Chromium con `pnpm --dir frontend exec playwright install chromium` y usa una instancia local de prueba con la API y Next.js levantados, migraciones aplicadas y cuentas de prueba aprovisionadas a partir de `.env`. Ejecuta `pnpm --dir frontend test:e2e`. Puedes usar un navegador compatible instalado indicando el canal en `PLAYWRIGHT_CHANNEL`.
+Para las pruebas de navegador, instala Chromium con `pnpm --dir frontend exec playwright install chromium` y usa una instancia local de prueba con la API y Next.js levantados, migraciones aplicadas, el CSV importado con `--apply` y cuentas de prueba aprovisionadas a partir de `.env`. Las pruebas escriben en el catálogo; no las ejecutes contra una instancia compartida. Ejecuta `pnpm --dir frontend test:e2e`. Puedes usar un navegador compatible instalado indicando el canal en `PLAYWRIGHT_CHANNEL`.

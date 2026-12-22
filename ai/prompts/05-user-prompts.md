@@ -53,3 +53,7 @@ Para las propiedades no declaradas, el usuario eligió «strip»: descartarlas y
 > Create two modules from catalog:
 > - products: hanldes requests for products
 > - categories: handles requests for categories and subcategories
+
+## Documentación de entrega
+
+1. «actualiza el README.md» — [registro de uso de IA](../README.md).

@@ -8,4 +8,4 @@ const { PORT } = readEnvironment(process.env);
 const app = await NestFactory.create(AppModule);
 configureHttp(app);
 app.enableShutdownHooks();
-await app.listen(PORT, '127.0.0.1');
+await app.listen(PORT, process.env.BIND_HOST ?? '127.0.0.1');

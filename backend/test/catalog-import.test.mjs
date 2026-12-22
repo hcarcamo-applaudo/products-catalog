@@ -73,6 +73,26 @@ const date = '2026-01-15T14:30:00Z';
 const csv = (...rows) => parseCatalogCsv(Buffer.from([header, ...rows].join('\n')));
 const row = (upc, description, category = 'A') => `1,${description},${upc},${category},X,${date},${date},import,import`;
 
+test('seeds only once, even with concurrent starts or after all products are deleted', async () => {
+  const isolated = await createTestDatabase();
+  try {
+    const { db } = isolated;
+    const service = new CatalogImportService(db);
+    const original = csv(row('012345678901', 'Original'));
+    const replacement = csv(row('012345678902', 'Replacement'));
+    const results = await Promise.all([service.seed(original), service.seed(original)]);
+    expect(results.map(({ mode }) => mode).sort()).toEqual(['applied', 'skipped']);
+    expect(await db.query('SELECT upc_code FROM products')).toEqual([{ upc_code: '012345678901' }]);
+
+    await db.query('DELETE FROM products');
+    expect(await service.seed(replacement)).toEqual({ mode: 'skipped', reason: 'catalog_already_imported' });
+    expect(await db.query('SELECT upc_code FROM products')).toEqual([]);
+    expect(await db.query('SELECT sha256 FROM catalog_sources')).toEqual([{ sha256: original.sha256 }]);
+  } finally {
+    await isolated.close();
+  }
+});
+
 test('explains conflicting removals and rolls back both data and evidence on a PostgreSQL failure', async () => {
   const isolated = await createTestDatabase();
   try {

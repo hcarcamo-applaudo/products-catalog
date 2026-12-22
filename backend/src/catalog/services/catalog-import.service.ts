@@ -18,10 +18,23 @@ export class CatalogImportService {
   run(source: CatalogSource, apply: boolean) {
     if (!apply) return this.reconcile(new CatalogImportRepository(this.db.manager), source, false);
 
+    return this.withProductWriteLock((repository) => this.reconcile(repository, source, true));
+  }
+
+  seed(source: CatalogSource) {
+    return this.withProductWriteLock(async (repository) => {
+      if (await repository.hasImportedSources()) {
+        return { mode: 'skipped', reason: 'catalog_already_imported' };
+      }
+      return this.reconcile(repository, source, true);
+    });
+  }
+
+  private withProductWriteLock<T>(action: (repository: CatalogImportRepository) => Promise<T>): Promise<T> {
     return this.db.transaction('READ COMMITTED', async (manager) => {
       const repository = new CatalogImportRepository(manager);
       await repository.lockProductWrites();
-      return this.reconcile(repository, source, true);
+      return action(repository);
     });
   }
 

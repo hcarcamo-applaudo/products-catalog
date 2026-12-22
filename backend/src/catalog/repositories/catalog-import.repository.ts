@@ -11,6 +11,13 @@ export class CatalogImportRepository {
     await this.manager.query('LOCK TABLE products IN SHARE ROW EXCLUSIVE MODE');
   }
 
+  async hasImportedSources(): Promise<boolean> {
+    const [result] = await this.manager.query<{ imported: boolean }[]>(
+      'SELECT EXISTS (SELECT 1 FROM catalog_sources) AS imported',
+    );
+    return result.imported;
+  }
+
   readProducts(): Promise<CatalogProduct[]> {
     return this.manager.getRepository(Product).find({
       select: ['upcCode', 'upcDescription', 'categoryCode', 'subCategoryCode', 'dateAdded', 'updatedDate', 'addedBy', 'modifiedBy'],

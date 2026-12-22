@@ -2,12 +2,35 @@
 
 Catálogo NestJS y Next.js con PostgreSQL y migraciones TypeORM. Consulta el [ERD y la arquitectura](backend/docs/ARCHITECTURE.md).
 
-## Entorno local
+## Inicio con Docker Compose
 
-Requiere Node.js 22 (con `nvm`, ejecuta `nvm use`), pnpm y Docker Compose.
+Requiere Docker con Docker Compose. No necesitas instalar Node.js ni pnpm en el host. Si aún no tienes un archivo `.env`, créalo a partir de [`.env.example`](.env.example):
 
 ```sh
 cp .env.example .env
+```
+
+Completa estas variables en `.env` sin copiar sus valores al repositorio:
+
+- `JWT_SECRET`: genera un secreto con `openssl rand -base64 32`.
+- `SEED_ADMIN_PASSWORD` y `SEED_MANAGER_PASSWORD`: usa las contraseñas de prueba del enunciado. Los nombres de usuario ya están en el archivo de ejemplo.
+- `DOCKER_DATABASE_URL`: usa las mismas credenciales y base que en `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB`, con el host y puerto internos `db:5432`. `DATABASE_URL` se usa para los comandos ejecutados desde el host, no dentro de Compose. Si ya tenías un `.env`, consérvalo y agrega las variables que falten.
+
+```sh
+docker compose up --build -d --wait
+```
+
+El servicio `bootstrap` espera a PostgreSQL, aplica las migraciones, crea las cuentas de prueba que falten e importa [`productos-corregido.csv`](data/productos-corregido.csv) solo si la base no registra una importación previa. NestJS no arranca si falla la inicialización; Next.js espera a que responda la API.
+
+Abre [la pantalla de ingreso](http://localhost:3001) o consulta [Swagger](http://localhost:3000/docs). Si cambias `FRONTEND_PORT`, ajusta también `APP_ORIGIN`. Si cambias `POSTGRES_PORT`, ajusta `DATABASE_URL` para las conexiones desde el host; `DOCKER_DATABASE_URL` sigue usando el puerto interno `5432`.
+
+Usa `docker compose ps -a` para verificar el estado: `bootstrap` debe aparecer como `Exited (0)` si terminó correctamente. Si falla, consulta `docker compose logs bootstrap`. Para detener el entorno sin borrar PostgreSQL, usa `docker compose down`; el volumen conserva los datos y el siguiente arranque no reemplaza el catálogo.
+
+## Desarrollo desde el host
+
+Si prefieres ejecutar las aplicaciones fuera de Docker, configura `.env` como se indica arriba. Requiere Node.js 22 (con `nvm`, ejecuta `nvm use`), pnpm y Docker Compose para PostgreSQL.
+
+```sh
 docker compose up -d db --wait
 pnpm --dir backend install --frozen-lockfile
 pnpm --dir backend build
@@ -33,9 +56,9 @@ pnpm --dir backend catalog:import
 pnpm --dir backend catalog:import --apply
 ```
 
-El primer comando solo muestra la conciliación y las altas, cambios y bajas previstas. El segundo las aplica en una transacción. Ambos leen por defecto `data/productos.csv`; para usar otro archivo, agrega `--file /ruta/archivo.csv`.
+El primer comando solo muestra la conciliación y las altas, cambios y bajas previstas. El segundo las aplica en una transacción. Ambos leen por defecto `data/productos-corregido.csv`; para usar otro archivo, agrega `--file /ruta/archivo.csv`. El modo `--seed` aplica la carga solo la primera vez, incluso si después se eliminan todos los productos.
 
-En una base vacía, el CSV entregado debe conciliar 120 filas: 107 productos elegibles, 1 duplicado exacto y 12 pendientes, con 6 categorías y 19 subcategorías. Las posiciones de filas del reporte se cuentan desde 1 después del encabezado. Se conserva la evidencia de todas las filas al aplicar. **Reaplicar, incluso el mismo archivo, revierte las modificaciones del catálogo que no coincidan con el CSV y elimina los productos sin una fila elegible.** No se eliminan clasificaciones existentes. No hay un endpoint de carga.
+El CSV corregido concilia 120 filas, con 108 productos elegibles, 1 duplicado exacto y 11 pendientes. El CSV original (`data/productos.csv`) tiene 107 productos elegibles y 12 pendientes. Ambos producen 6 categorías y 19 subcategorías. Las posiciones de filas del reporte se cuentan desde 1 después del encabezado. Se conserva la evidencia de todas las filas al aplicar. **Reaplicar con `--apply`, incluso el mismo archivo, revierte las modificaciones del catálogo que no coincidan con el CSV y elimina los productos sin una fila elegible.** No se eliminan clasificaciones existentes. No hay un endpoint de carga.
 
 ## Cuentas de prueba
 

@@ -7,14 +7,17 @@ import { CatalogImportService } from '../services/catalog-import.service.js';
 import { CatalogInputError, parseCatalogCsv } from './catalog-csv.js';
 
 try {
-  const fileName = 'productos-corregido.csv'
-  const { values } = parseArgs({ options: { file: { type: 'string' }, apply: { type: 'boolean' } } });
-  const path = values.file ?? new URL(`../../../../data/${fileName}`, import.meta.url);
+  const { values } = parseArgs({
+    options: { file: { type: 'string' }, apply: { type: 'boolean' }, seed: { type: 'boolean' } },
+  });
+  if (values.apply && values.seed) throw new CatalogInputError('Use either --apply or --seed, not both');
+  const path = values.file ?? new URL('../../../../data/productos-corregido.csv', import.meta.url);
   const source = parseCatalogCsv(await readFile(path));
   const db = new DataSource(databaseOptions(process.env));
   await db.initialize();
   try {
-    const report = await new CatalogImportService(db).run(source, values.apply === true);
+    const service = new CatalogImportService(db);
+    const report = values.seed ? await service.seed(source) : await service.run(source, values.apply === true);
     console.log(JSON.stringify(report, null, 2));
   } finally {
     await db.destroy();

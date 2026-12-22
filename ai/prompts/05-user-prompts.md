@@ -2,6 +2,11 @@
 
 Se conservan el idioma y la redacción originales. Las rutas de archivos del repositorio se enlazan de forma relativa.
 
+## Preparación
+
+1. «list my skills»
+2. [Solicitud de una skill para escribir specs, tareas y el plan](01-create-specs-and-task-skill.md).
+
 ## Refinamiento
 
 1. «Develop the following prompt:» — [project-refinement.md](02-project-refinement.md), con el enunciado `PruebaTecnica_Productos_UPC.pdf` como adjunto externo.

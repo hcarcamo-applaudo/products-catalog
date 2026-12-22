@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #102a34;
+  background: #f3f7f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { line-height: 1.15; margin: .5rem 0; }
+p { line-height: 1.55; }
+[role='alert'] { color: #922338; }
+:focus-visible { outline: 3px solid #b75527; outline-offset: 3px; }

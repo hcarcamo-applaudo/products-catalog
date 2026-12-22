@@ -1,0 +1,7 @@
+.shell { max-width: 72rem; width: calc(100% - 2rem); margin: 2rem auto; }
+.label { display: grid; gap: .35rem; font-weight: 600; }
+.field { width: 100%; min-height: 2.65rem; background: white; border: 1px solid #a1b6bf; border-radius: .4rem; padding: .5rem; font: inherit; color: inherit; }
+.button { display: inline-block; border: 1px solid transparent; border-radius: .4rem; background: #075063; color: white; padding: .65rem .9rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.button:disabled { opacity: .6; cursor: not-allowed; }
+.button.secondary { background: white; color: #075063; border-color: #a1b6bf; }
+.button.danger { background: #922338; }

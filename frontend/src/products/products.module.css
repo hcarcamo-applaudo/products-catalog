@@ -1,0 +1,23 @@
+.textLink { color: #075063; text-underline-offset: .2em; }
+.heading, .actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.heading { justify-content: space-between; margin-bottom: 1rem; }
+.actions { margin-top: 1rem; }
+.panel, .tableScroll { background: white; border: 1px solid #cbdce1; border-radius: .6rem; }
+.panel { margin-top: 1rem; padding: clamp(1rem, 3vw, 1.75rem); }
+.tableScroll { overflow-x: auto; }
+.tableScroll table { width: 100%; border-collapse: collapse; }
+.tableScroll th, .tableScroll td { border-bottom: 1px solid #d9e5e8; padding: .75rem; text-align: left; }
+.tableScroll th { background: #e8f1f3; }
+.tableScroll tbody tr:last-child td { border-bottom: 0; }
+.tableScroll time, .values time { white-space: nowrap; }
+.pagination, .pageJump { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.pagination { margin-top: 1rem; }
+.pageJump input { width: 5rem; }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.values dt { font-weight: 650; }
+.values dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.form { max-width: 48rem; display: grid; gap: 1rem; }
+.form label { margin-bottom: .35rem; }
+.fieldError { display: block; margin-top: .3rem; }
+.form [aria-invalid='true'] { border-color: #922338; }
+.success { border-left: .25rem solid #20715a; background: #e8f5ed; padding: .65rem .9rem; }

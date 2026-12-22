@@ -1,0 +1,2 @@
+.topbar { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; padding: 1rem max(1rem, calc((100vw - 72rem) / 2)); background: #133642; color: white; }
+.topbar div { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }

@@ -11,7 +11,7 @@ La [solución propuesta](../prompts/03-proposed-solution-and-refinement.md) defi
 | Spec | Prioridad | Refinamiento | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | [SPEC-001](../specs/SPEC-001.md) | Obligatoria | Refinada | None | Done | Modelo, carga, hashes e ingreso con las dos cuentas sembradas verificados. |
-| [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-02: CRUD por REST, auditoría controlada por el servidor y CSV como excepción. |
+| [SPEC-002](../specs/SPEC-002.md) | Obligatoria | Refinada | [SPEC-001](../specs/SPEC-001.md), [SPEC-003](../specs/SPEC-003.md) | In progress | HU-02: CRUD por REST, auditoría controlada por el servidor y CSV como excepción. |
 | [SPEC-003](../specs/SPEC-003.md) | Obligatoria | Refinada | None | In progress | HU-03: acceso de 15 minutos, renovación máxima de 5 días y una sesión activa por usuario. |
 | [SPEC-004](../specs/SPEC-004.md) | Obligatoria | Refinada | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md) | Not started | HU-04: manager de solo lectura, sin tablas de permisos configurables. |
 | [SPEC-005](../specs/SPEC-005.md) | Opcional | Borrador | [SPEC-002](../specs/SPEC-002.md), [SPEC-003](../specs/SPEC-003.md), [SPEC-004](../specs/SPEC-004.md) | Not started | HU-E1: la rúbrica pide Jest; conservar este requisito al refinar. |
@@ -27,7 +27,7 @@ La [solución propuesta](../prompts/03-proposed-solution-and-refinement.md) defi
 | [TASK-003](../tasks/TASK-003.md) | [SPEC-001](../specs/SPEC-001.md) | Backend | [TASK-002](../tasks/TASK-002.md) | Done | Verificados los dos roles, los hashes Argon2id y que repetir el comando conserva las cuentas existentes. |
 | [TASK-004](../tasks/TASK-004.md) | [SPEC-003](../specs/SPEC-003.md) | Backend | [TASK-003](../tasks/TASK-003.md) | Done | Ingreso, expiración, renovación concurrente y revocación verificados en PostgreSQL 16. |
 | [TASK-005](../tasks/TASK-005.md) | [SPEC-003](../specs/SPEC-003.md) | Frontend | [TASK-004](../tasks/TASK-004.md) | Not started | Sesión por cookies gestionada en Next.js. |
-| [TASK-006](../tasks/TASK-006.md) | [SPEC-002](../specs/SPEC-002.md) | Backend | [TASK-001](../tasks/TASK-001.md), [TASK-004](../tasks/TASK-004.md) | Not started | API del catálogo, CRUD autenticado y auditoría. |
+| [TASK-006](../tasks/TASK-006.md) | [SPEC-002](../specs/SPEC-002.md) | Backend | [TASK-001](../tasks/TASK-001.md), [TASK-004](../tasks/TASK-004.md) | Done | Verificados CRUD, auditoría, roles, conflictos concurrentes y errores seguros. |
 | [TASK-007](../tasks/TASK-007.md) | [SPEC-002](../specs/SPEC-002.md) | Frontend | [TASK-005](../tasks/TASK-005.md), [TASK-006](../tasks/TASK-006.md) | Not started | Listado, detalle, formularios y eliminación confirmada. |
 | [TASK-008](../tasks/TASK-008.md) | [SPEC-004](../specs/SPEC-004.md) | Backend | [TASK-004](../tasks/TASK-004.md), [TASK-006](../tasks/TASK-006.md) | Not started | Autoriza consultas y mutaciones por rol. |
 | [TASK-009](../tasks/TASK-009.md) | [SPEC-004](../specs/SPEC-004.md) | Frontend | [TASK-007](../tasks/TASK-007.md), [TASK-008](../tasks/TASK-008.md) | Not started | Oculta acciones y bloquea rutas de escritura para manager. |

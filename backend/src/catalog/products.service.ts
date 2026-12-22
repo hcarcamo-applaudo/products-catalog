@@ -1,0 +1,79 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
+import type { Product } from './catalog.entities.js';
+import type { ProductDto, ProductInputDto } from './product.dto.js';
+import { ProductsRepository } from './products.repository.js';
+
+const pgMaxBigint = '9223372036854775807';
+
+function validId(id: string) {
+  if (id !== id.trim() || (id.length === pgMaxBigint.length && id > pgMaxBigint)) {
+    throw new BadRequestException('Identificador de producto inválido');
+  }
+  return id;
+}
+
+function serializedDate(date: Date): string {
+  return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function toDto(product: Omit<Product, 'subcategory'>): ProductDto {
+  const { id, upcDescription, upcCode, categoryCode, subCategoryCode, dateAdded, updatedDate, addedBy, modifiedBy } = product;
+  return {
+    id, upcDescription, upcCode, categoryCode, subCategoryCode, addedBy, modifiedBy,
+    dateAdded: serializedDate(dateAdded), updatedDate: updatedDate ? serializedDate(updatedDate) : null,
+  };
+}
+
+function requiredProduct(product: Omit<Product, 'subcategory'> | undefined): ProductDto {
+  if (!product) throw new NotFoundException('Producto no encontrado');
+  return toDto(product);
+}
+
+async function withCatalogConstraints<T>(operation: Promise<T>): Promise<T> {
+  try {
+    return await operation;
+  } catch (error) {
+    if (error instanceof QueryFailedError) {
+      const { code, constraint } = error.driverError;
+      if (code === '23505' && constraint === 'uq_products_upc') throw new ConflictException('El UPC ya existe');
+      if (code === '23503' && constraint === 'fk_products_subcategory') {
+        throw new BadRequestException('La subcategoría no pertenece a la categoría seleccionada');
+      }
+    }
+    throw error;
+  }
+}
+
+@Injectable()
+export class ProductsService {
+  constructor(private readonly products: ProductsRepository) {}
+
+  async list() {
+    return (await this.products.list()).map(toDto);
+  }
+
+  async find(id: string) {
+    return requiredProduct(await this.products.find(validId(id)));
+  }
+
+  async create(input: ProductInputDto, username: string) {
+    return toDto(await withCatalogConstraints(this.products.create(input, username)));
+  }
+
+  async update(id: string, input: ProductInputDto, username: string) {
+    return requiredProduct(await withCatalogConstraints(this.products.update(validId(id), input, username)));
+  }
+
+  async remove(id: string) {
+    if (!(await this.products.remove(validId(id)))) throw new NotFoundException('Producto no encontrado');
+  }
+
+  categories() {
+    return this.products.categories();
+  }
+
+  subcategories(categoryCode: string) {
+    return this.products.subcategories(categoryCode);
+  }
+}

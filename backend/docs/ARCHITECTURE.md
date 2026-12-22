@@ -2,7 +2,7 @@
 
 NestJS organiza el código por funcionalidad. Los controladores HTTP validan y traducen peticiones y respuestas; los servicios coordinan reglas y casos de uso; los repositorios son la frontera con PostgreSQL. TypeORM usa migraciones explícitas, con `synchronize: false`.
 
-SPEC-001 no expone rutas de carga. La capa de entrada del lote es un comando local. Los controladores REST de lectura y escritura quedan para HU-02: consultas con `GET`, altas con `POST`, edición completa con `PUT` y eliminación con `DELETE`. Se protegerán en la API según HU-03 y HU-04.
+La carga es un comando local sin ruta HTTP. El catálogo REST usa `GET` para consultas, `POST` para altas, `PUT` para edición completa y `DELETE` para eliminar. La API exige Bearer para todas las rutas del catálogo y restringe las escrituras a `admin`.
 
 ## ERD
 

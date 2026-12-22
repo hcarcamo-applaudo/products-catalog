@@ -1,8 +1,8 @@
 import { hash } from '@node-rs/argon2';
 import { plainToInstance } from 'class-transformer';
 import { IsEmail, Matches, MaxLength, validateSync } from 'class-validator';
-import { InvalidEnvironmentError } from '../database/database.config.js';
-import { DemoUsersRepository } from './demo-users.repository.js';
+import { InvalidEnvironmentError } from '../../database/database.config.js';
+import { DemoUsersRepository } from '../repositories/demo-users.repository.js';
 
 class DemoAccountSettings {
   @IsEmail()

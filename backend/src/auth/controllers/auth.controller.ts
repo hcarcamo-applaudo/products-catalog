@@ -2,9 +2,9 @@ import { CurrentUser, Public } from '@nestjs/authentication';
 import { Body, Controller, Get, Header, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { LoginDto, RefreshDto, SessionTokensDto, SessionUserDto } from './auth.dto.js';
-import { SessionService } from './session.service.js';
-import type { SessionUser } from './session.repository.js';
+import { LoginDto, RefreshDto, SessionTokensDto, SessionUserDto } from '../dtos/auth.dto.js';
+import type { SessionUser } from '../repositories/session.repository.js';
+import { SessionService } from '../services/session.service.js';
 
 @ApiTags('auth')
 @Controller('auth')

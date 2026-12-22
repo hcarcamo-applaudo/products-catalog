@@ -5,8 +5,8 @@ import { Injectable } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { isUUID } from 'class-validator';
-import { SessionRepository } from './session.repository.js';
-import type { SessionUser } from './session.repository.js';
+import { SessionRepository } from '../repositories/session.repository.js';
+import type { SessionUser } from '../repositories/session.repository.js';
 
 @Injectable()
 export class SessionBearerProvider extends AuthenticationProvider<SessionUser> {

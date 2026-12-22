@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryColumn, Unique } from 'typeorm';
 import type { Relation } from 'typeorm';
-import { User } from '../accounts/account.entities.js';
+import { User } from '../../accounts/entities/account.entities.js';
 
 @Entity('auth_sessions')
 @Unique('uq_auth_sessions_refresh_hash', ['refreshHash'])

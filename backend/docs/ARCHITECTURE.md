@@ -2,6 +2,8 @@
 
 NestJS organiza el código por funcionalidad. Los controladores HTTP validan y traducen peticiones y respuestas; los servicios coordinan reglas y casos de uso; los repositorios son la frontera con PostgreSQL. TypeORM usa migraciones explícitas, con `synchronize: false`.
 
+Cada funcionalidad mantiene la declaración de su módulo y sus comandos en la raíz. Sus archivos se agrupan en `dtos/`, `entities/`, `repositories/`, `services/`, `controllers/`, `providers/`, `constants/` y `guards/` solo cuando existe código para esa capa. La configuración de infraestructura y las migraciones permanecen en `database/`.
+
 La carga es un comando local sin ruta HTTP. El catálogo REST usa `GET` para consultas, `POST` para altas, `PUT` para edición completa y `DELETE` para eliminar. La API exige Bearer para todas las rutas del catálogo y restringe las escrituras a `admin`.
 
 ## ERD

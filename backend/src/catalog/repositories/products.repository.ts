@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Category, Product, SubCategory } from './catalog.entities.js';
-import type { ProductInputDto } from './product.dto.js';
+import type { ProductInputDto } from '../dtos/product.dto.js';
+import { Category, Product, SubCategory } from '../entities/catalog.entities.js';
 
 const projection = `
   product_id AS id, upc_code AS "upcCode", upc_description AS "upcDescription",

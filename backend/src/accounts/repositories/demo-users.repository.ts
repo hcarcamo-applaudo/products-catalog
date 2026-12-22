@@ -1,6 +1,6 @@
 import { In } from 'typeorm';
 import type { DataSource } from 'typeorm';
-import { Role, User } from './account.entities.js';
+import { Role, User } from '../entities/account.entities.js';
 
 interface DemoAccount {
   role: string;

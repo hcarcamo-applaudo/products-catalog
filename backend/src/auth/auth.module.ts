@@ -5,11 +5,11 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { validateSync, Matches } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import { InvalidEnvironmentError } from '../database/database.config.js';
-import { AuthController } from './auth.controller.js';
-import { RolesGuard } from './roles.guard.js';
-import { SessionBearerProvider } from './session-bearer.provider.js';
-import { SessionRepository } from './session.repository.js';
-import { SessionService } from './session.service.js';
+import { AuthController } from './controllers/auth.controller.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { SessionBearerProvider } from './providers/session-bearer.provider.js';
+import { SessionRepository } from './repositories/session.repository.js';
+import { SessionService } from './services/session.service.js';
 
 class AuthEnvironment {
   @Matches(/^[!-~]{32,}$/)

@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
-import type { CatalogProduct, CatalogSource } from './catalog-csv.js';
-import { CatalogImportRepository } from './catalog-import.repository.js';
+import type { CatalogProduct, CatalogSource } from '../catalog-csv.js';
+import { CatalogImportRepository } from '../repositories/catalog-import.repository.js';
 
 function sameProduct(current: CatalogProduct, incoming: CatalogProduct): boolean {
   return current.upcDescription === incoming.upcDescription

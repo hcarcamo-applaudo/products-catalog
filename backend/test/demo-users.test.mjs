@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { verify } from '@node-rs/argon2';
 import { expect, test } from 'vitest';
-import { User } from '../dist/accounts/account.entities.js';
-import { DemoUsersRepository } from '../dist/accounts/demo-users.repository.js';
-import { DemoUsersService, demoAccountSettings } from '../dist/accounts/demo-users.service.js';
+import { User } from '../dist/accounts/entities/account.entities.js';
+import { DemoUsersRepository } from '../dist/accounts/repositories/demo-users.repository.js';
+import { DemoUsersService, demoAccountSettings } from '../dist/accounts/services/demo-users.service.js';
 import { createTestDatabase } from './postgres.mjs';
 
 const validEnv = {

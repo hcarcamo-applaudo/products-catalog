@@ -1,10 +1,9 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import type { Product } from './catalog.entities.js';
-import type { ProductDto, ProductInputDto } from './product.dto.js';
-import { ProductsRepository } from './products.repository.js';
-
-const pgMaxBigint = '9223372036854775807';
+import { pgMaxBigint } from '../constants/catalog.constants.js';
+import type { ProductDto, ProductInputDto } from '../dtos/product.dto.js';
+import type { Product } from '../entities/catalog.entities.js';
+import { ProductsRepository } from '../repositories/products.repository.js';
 
 function validId(id: string) {
   if (id !== id.trim() || (id.length === pgMaxBigint.length && id > pgMaxBigint)) {

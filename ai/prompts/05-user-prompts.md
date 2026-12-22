@@ -31,3 +31,8 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 3. «add localhost to allowed origins»
 4. «continua con la siguiente task» — [TASK-008](../tasks/TASK-008.md).
 5. «continua con la task-009» — [TASK-009](../tasks/TASK-009.md).
+
+## Refactor del backend
+
+> refactors a backend:
+> - en cada modulo crea las subcarpetas dtos, entities, repositories, services, controllers, providers, constants, guards. Solo si el modulo cuenta con alguo de estos.

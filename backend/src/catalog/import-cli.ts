@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { databaseOptions, InvalidEnvironmentError } from '../database/database.config.js';
 import { CatalogInputError, parseCatalogCsv } from './catalog-csv.js';
-import { CatalogImportService } from './catalog-import.service.js';
+import { CatalogImportService } from './services/catalog-import.service.js';
 
 try {
   const { values } = parseArgs({ options: { file: { type: 'string' }, apply: { type: 'boolean' } } });

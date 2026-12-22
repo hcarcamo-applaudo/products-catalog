@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../dist/app.module.js';
-import { Category, Product } from '../dist/catalog/catalog.entities.js';
+import { Category, Product } from '../dist/catalog/entities/catalog.entities.js';
 import { readEnvironment } from '../dist/database/database.config.js';
 import { createTestDatabase } from './postgres.mjs';
 

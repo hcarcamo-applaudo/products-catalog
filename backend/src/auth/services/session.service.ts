@@ -2,12 +2,10 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { SessionRepository } from './session.repository.js';
-import type { Session } from './session.repository.js';
-import type { LoginDto, SessionTokensDto } from './auth.dto.js';
-
-const accessSeconds = 15 * 60;
-const sessionMilliseconds = 5 * 24 * 60 * 60 * 1000;
+import { accessSeconds, sessionMilliseconds } from '../constants/session.constants.js';
+import type { LoginDto, SessionTokensDto } from '../dtos/auth.dto.js';
+import { SessionRepository } from '../repositories/session.repository.js';
+import type { Session } from '../repositories/session.repository.js';
 
 function digest(token: string): string {
   return createHash('sha256').update(token).digest('hex');

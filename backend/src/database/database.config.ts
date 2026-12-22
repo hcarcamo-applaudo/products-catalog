@@ -1,9 +1,9 @@
 import { plainToInstance } from 'class-transformer';
 import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
 import type { DataSourceOptions } from 'typeorm';
-import { Category, Product, SubCategory } from '../catalog/catalog.entities.js';
-import { Role, User } from '../accounts/account.entities.js';
-import { AuthSession } from '../auth/auth-session.entity.js';
+import { Role, User } from '../accounts/entities/account.entities.js';
+import { AuthSession } from '../auth/entities/auth-session.entity.js';
+import { Category, Product, SubCategory } from '../catalog/entities/catalog.entities.js';
 
 class Environment {
   @IsUrl({

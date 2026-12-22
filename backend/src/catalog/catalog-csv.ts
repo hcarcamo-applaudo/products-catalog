@@ -1,11 +1,7 @@
 import { createHash } from 'node:crypto';
 import { CsvError, parse } from 'csv-parse/sync';
-import type { Product } from './catalog.entities.js';
-
-const header = [
-  'Id', 'UpcDescription', 'UpcCode', 'CategoryCode', 'SubCategoryCode',
-  'DateAdded', 'UpdatedDate', 'AddedBy', 'ModifiedBy',
-];
+import { catalogCsvHeader } from './constants/catalog.constants.js';
+import type { Product } from './entities/catalog.entities.js';
 
 function isUpc(value: string): boolean {
   return value.length === 12 && /^[0-9]{12}$/.test(value);
@@ -64,8 +60,8 @@ function utcDate(value: string): Date | null {
 
 export function parseCatalogCsv(bytes: Buffer): CatalogSource {
   const [first, ...records] = readRecords(bytes);
-  if (!first || first.record.length !== header.length || !header.every((field, i) => first.record[i] === field)) {
-    throw new CatalogInputError(`Expected CSV header: ${header.join(',')}`);
+  if (!first || first.record.length !== catalogCsvHeader.length || !catalogCsvHeader.every((field, i) => first.record[i] === field)) {
+    throw new CatalogInputError(`Expected CSV header: ${catalogCsvHeader.join(',')}`);
   }
 
   const originals = new Set<string>();
@@ -90,7 +86,7 @@ export function parseCatalogCsv(bytes: Buffer): CatalogSource {
     if (exactDuplicate) return { ...row, outcome: 'duplicate', reasons: [] };
 
     const reasons: string[] = [];
-    if (record.length !== header.length) reasons.push('invalid_column_count');
+    if (record.length !== catalogCsvHeader.length) reasons.push('invalid_column_count');
     if (record.some((value) => value.includes('\0'))) reasons.push('unsupported_null_byte');
     if (!validId) reasons.push('invalid_source_id');
     if (!upcDescription.trim()) reasons.push('missing_description');

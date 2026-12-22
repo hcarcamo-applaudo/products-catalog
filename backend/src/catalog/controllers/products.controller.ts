@@ -4,10 +4,10 @@ import {
   ApiBadRequestResponse, ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiForbiddenResponse,
   ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { RequireRoles } from '../auth/roles.guard.js';
-import type { SessionUser } from '../auth/session.repository.js';
-import { CatalogCodeDto, CategoryParamsDto, ProductDto, ProductInputDto, ProductParamsDto } from './product.dto.js';
-import { ProductsService } from './products.service.js';
+import { RequireRoles } from '../../auth/guards/roles.guard.js';
+import type { SessionUser } from '../../auth/repositories/session.repository.js';
+import { CatalogCodeDto, CategoryParamsDto, ProductDto, ProductInputDto, ProductParamsDto } from '../dtos/product.dto.js';
+import { ProductsService } from '../services/products.service.js';
 
 @ApiTags('products')
 @ApiBearerAuth()

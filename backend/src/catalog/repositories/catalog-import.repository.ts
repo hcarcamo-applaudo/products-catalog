@@ -1,7 +1,7 @@
 import { In } from 'typeorm';
 import type { EntityManager } from 'typeorm';
-import { Category, Product, SubCategory } from './catalog.entities.js';
-import type { CatalogProduct, CatalogSource } from './catalog-csv.js';
+import type { CatalogProduct, CatalogSource } from '../catalog-csv.js';
+import { Category, Product, SubCategory } from '../entities/catalog.entities.js';
 
 export class CatalogImportRepository {
   constructor(private readonly manager: EntityManager) {}

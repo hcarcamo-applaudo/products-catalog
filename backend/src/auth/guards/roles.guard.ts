@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable, UseGuards, applyDecorators } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { SessionUser } from './session.repository.js';
+import type { SessionUser } from '../repositories/session.repository.js';
 
 type Role = 'admin' | 'manager';
 const AllowedRoles = Reflector.createDecorator<Role[]>();

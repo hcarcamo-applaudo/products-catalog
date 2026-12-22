@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { databaseOptions, InvalidEnvironmentError } from '../database/database.config.js';
-import { DemoUsersRepository } from './demo-users.repository.js';
-import { DemoUsersService, demoAccountSettings } from './demo-users.service.js';
+import { DemoUsersRepository } from './repositories/demo-users.repository.js';
+import { DemoUsersService, demoAccountSettings } from './services/demo-users.service.js';
 
 try {
   const settings = demoAccountSettings(process.env);

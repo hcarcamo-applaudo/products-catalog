@@ -30,7 +30,8 @@ async function proxy(request: NextRequest, { params }: Route) {
   const token = accessFrom(request);
   if (!token) return errorJson(401, 'Sesión no válida');
   const body = ['POST', 'PUT'].includes(method) ? await request.text() : undefined;
-  return relay(await callApi(path, { method, body }, token));
+  const query = method === 'GET' && path === '/products' ? request.nextUrl.search : '';
+  return relay(await callApi(`${path}${query}`, { method, body }, token));
 }
 
 export { proxy as GET, proxy as POST, proxy as PUT, proxy as DELETE };

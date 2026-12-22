@@ -10,6 +10,9 @@
 .tableScroll th { background: #e8f1f3; }
 .tableScroll tbody tr:last-child td { border-bottom: 0; }
 .tableScroll time, .values time { white-space: nowrap; }
+.pagination, .pageJump { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.pagination { margin-top: 1rem; }
+.pageJump input { width: 5rem; }
 .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
 .values dt { font-weight: 650; }
 .values dd { margin: .25rem 0 0; overflow-wrap: anywhere; }

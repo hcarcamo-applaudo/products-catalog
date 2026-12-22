@@ -39,6 +39,8 @@ pnpm --dir backend db:migrate
 
 Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo. Para iniciar el servidor ejecuta `pnpm --dir backend start`; escucha en `127.0.0.1:3000` por defecto.
 
+Al iniciar, la API valida `DATABASE_URL` (URL de PostgreSQL), `JWT_SECRET` (al menos 32 caracteres ASCII imprimibles sin espacios), `PORT` (entero decimal entre 1 y 65535) y `BIND_HOST` (IP o nombre de host, sin puerto ni protocolo). Si alguna variable no es válida, la API no arranca y el mensaje muestra solo los nombres de las variables incorrectas. Los dos últimos ajustes son opcionales y no controlan los puertos publicados por Compose.
+
 Después de cambiar una entidad, genera la migración contra una base local con las migraciones existentes aplicadas:
 
 ```sh
@@ -82,6 +84,22 @@ pnpm --dir frontend dev
 Abre `http://localhost:3001` o `http://127.0.0.1:3001`. Para un `APP_ORIGIN` local con cualquiera de esos dos hosts, se acepta también el otro con el mismo protocolo y puerto. Para otros hosts se exige el origen exacto. Si cambias el origen de la API o del navegador, actualiza `API_ORIGIN` y `APP_ORIGIN` en `.env`. Next.js gestiona las cookies y no publica el secreto de firma ni los tokens.
 
 En `/products` puedes consultar el catálogo y abrir el detalle con la auditoría en UTC. Como `manager`, puedes consultar los mismos datos que `admin`, pero no tienes acceso a formularios ni a acciones de escritura. Inicia sesión como `admin` para crear o editar productos desde el formulario, o para eliminarlos desde su detalle. Los selectores usan las clasificaciones del catálogo cargado y los cambios en la auditoría los registra la API.
+
+Las rutas inexistentes y los productos que ya no existen muestran una página de no encontrado. Si entras a una ruta protegida sin una sesión válida, se te envía a `/login`; si ya iniciaste sesión pero tu rol no permite abrir la página, verás «Acceso restringido» sin cerrar la sesión.
+
+El catálogo usa TanStack Table para mostrar 25 productos por página. La barra inferior muestra el total y permite avanzar, retroceder o escribir el número de página al que quieres saltar.
+
+### Paginación de la API
+
+Ejemplo: `GET /products?page=2&pageSize=25`. La ruta requiere un token Bearer y admite los siguientes parámetros opcionales:
+
+| Parámetro | Valor predeterminado | Descripción |
+| --- | --- | --- |
+| `page` | `1` | Número de página, empezando en 1. |
+| `pageSize` | `25` | Cantidad de productos por página, de 1 a 100. |
+| `upcCode` | Sin filtro | UPC exacto de 12 dígitos. |
+
+La respuesta ahora es `{ items, total, page, pageSize }` en lugar de un arreglo. `items` contiene solo los productos de la página solicitada, ordenados por ID; `total` cuenta todos los productos que coinciden con el filtro, antes de paginar. Si la página está fuera del rango disponible, la API devuelve `200` con `items: []`. Los parámetros inválidos devuelven `400`. Consulta el contrato en [Swagger](http://localhost:3000/docs).
 
 ## Pruebas
 

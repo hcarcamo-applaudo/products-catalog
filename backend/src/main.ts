@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { readEnvironment } from './database/database.config.js';
+import { AppEnvironment } from './config/environment.config.js';
 import { configureHttp } from './config/http/http.config.js';
 
-const { PORT } = readEnvironment(process.env);
 const app = await NestFactory.create(AppModule);
+const { PORT, BIND_HOST } = app.get(AppEnvironment);
 configureHttp(app);
 app.enableShutdownHooks();
-await app.listen(PORT, process.env.BIND_HOST ?? '127.0.0.1');
+await app.listen(PORT, BIND_HOST);

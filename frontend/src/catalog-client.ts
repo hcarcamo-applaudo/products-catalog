@@ -18,8 +18,15 @@ export interface Product extends ProductFields {
   modifiedBy: string | null;
 }
 
+export interface ProductPage {
+  items: Product[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export type ProductScreen =
-  | { kind: 'list'; notice: string }
+  | { kind: 'list'; notice: string; showLastPage: boolean }
   | { kind: 'create' }
   | { kind: 'detail'; id: string }
   | { kind: 'edit'; id: string };
@@ -50,7 +57,8 @@ export function displayError(error: unknown): string {
   return 'No se pudo completar la operación. Vuelve a intentarlo.';
 }
 
-type QueryResult<T> = { data: T; error?: never } | { error: string; data?: never };
+type QueryResult<T> = { data: T; error?: never; errorStatus?: never }
+  | { error: string; errorStatus?: number; data?: never };
 
 export function useCatalogQuery<T>(load: LoadCatalog, path: string | null) {
   const [result, setResult] = useState<{ path: string; result: QueryResult<T> }>();
@@ -61,7 +69,10 @@ export function useCatalogQuery<T>(load: LoadCatalog, path: string | null) {
     load(path, { signal: controller.signal }).then((response) => response.json()).then((data: T) => {
       if (!controller.signal.aborted) setResult({ path, result: { data } });
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setResult({ path, result: { error: displayError(error) } });
+      if (!controller.signal.aborted) setResult({ path, result: {
+        error: displayError(error),
+        errorStatus: error instanceof CatalogError ? error.status : undefined,
+      } });
     });
     return () => controller.abort();
   }, [load, path, attempt]);
@@ -70,6 +81,7 @@ export function useCatalogQuery<T>(load: LoadCatalog, path: string | null) {
   return {
     data: current?.data,
     error: current?.error,
+    errorStatus: current?.errorStatus,
     retry: () => { setResult(undefined); setAttempt((value) => value + 1); },
   };
 }

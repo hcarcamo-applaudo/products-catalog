@@ -2,7 +2,8 @@ import 'reflect-metadata';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { DataSource, QueryFailedError } from 'typeorm';
-import { databaseOptions, InvalidEnvironmentError } from '../../database/database.config.js';
+import { InvalidEnvironmentError, readDatabaseEnvironment } from '../../config/environment.config.js';
+import { databaseOptions } from '../../database/database.config.js';
 import { CatalogImportService } from '../services/catalog-import.service.js';
 import { CatalogInputError, parseCatalogCsv } from './catalog-csv.js';
 
@@ -13,7 +14,7 @@ try {
   if (values.apply && values.seed) throw new CatalogInputError('Use either --apply or --seed, not both');
   const path = values.file ?? new URL('../../../../data/productos-corregido.csv', import.meta.url);
   const source = parseCatalogCsv(await readFile(path));
-  const db = new DataSource(databaseOptions(process.env));
+  const db = new DataSource(databaseOptions(readDatabaseEnvironment(process.env)));
   await db.initialize();
   try {
     const service = new CatalogImportService(db);

@@ -3,25 +3,22 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { displayError, useCatalogQuery } from '../catalog-client';
-import type { CatalogCode, LoadCatalog, Product, ProductFields } from '../catalog-client';
+import type { CatalogCode, LoadCatalog, Product, ProductFields, ProductPage } from '../catalog-client';
 import ui from '../ui.module.css';
 import { CatalogErrorMessage } from './catalog-error-message';
 import { ProductAudit } from './product-audit';
 import styles from './products.module.css';
 
-function validateFields(fields: ProductFields, products: Product[], id?: string) {
+function validateFields(fields: ProductFields) {
   const errors: Partial<Record<keyof ProductFields, string>> = {};
   if (!fields.upcDescription.trim()) errors.upcDescription = 'Escribe una descripción.';
   if (!/^[0-9]{12}$/.test(fields.upcCode)) errors.upcCode = 'El UPC debe tener doce dígitos.';
-  else if (products.some((item) => item.upcCode === fields.upcCode && item.id !== id)) {
-    errors.upcCode = 'Ya existe un producto con este UPC.';
-  }
   if (!fields.categoryCode) errors.categoryCode = 'Selecciona una categoría.';
   if (!fields.subCategoryCode) errors.subCategoryCode = 'Selecciona una subcategoría.';
   return errors;
 }
 
-export function ProductForm({ load, product, products }: { load: LoadCatalog; product?: Product; products: Product[] }) {
+export function ProductForm({ load, product }: { load: LoadCatalog; product?: Product }) {
   const router = useRouter();
   const [fields, setFields] = useState<ProductFields>(() => ({
     upcDescription: product?.upcDescription ?? '',
@@ -35,7 +32,7 @@ export function ProductForm({ load, product, products }: { load: LoadCatalog; pr
   const categories = useCatalogQuery<CatalogCode[]>(load, '/categories');
   const subcategories = useCatalogQuery<CatalogCode[]>(load, fields.categoryCode
     ? `/categories/${encodeURIComponent(fields.categoryCode)}/subcategories` : null);
-  const errors = submitted ? validateFields(fields, products, product?.id) : {};
+  const errors = submitted ? validateFields(fields) : {};
 
   function change(field: keyof ProductFields, value: string) {
     setMessage('');
@@ -50,7 +47,7 @@ export function ProductForm({ load, product, products }: { load: LoadCatalog; pr
     if (saving || !categories.data || (fields.categoryCode && !subcategories.data)) return;
     setSubmitted(true);
     setMessage('');
-    const invalid = validateFields(fields, products, product?.id);
+    const invalid = validateFields(fields);
     const firstInvalid = Object.keys(invalid)[0];
     if (firstInvalid) {
       event.currentTarget.querySelector<HTMLElement>(`#${firstInvalid}`)?.focus();
@@ -58,6 +55,16 @@ export function ProductForm({ load, product, products }: { load: LoadCatalog; pr
     }
     setSaving(true);
     try {
+      if (fields.upcCode !== product?.upcCode) {
+        const query = new URLSearchParams({ upcCode: fields.upcCode, pageSize: '1' });
+        const response = await load(`/products?${query}`);
+        const { total }: ProductPage = await response.json();
+        if (total > 0) {
+          setMessage('Ya existe un producto con este UPC.');
+          setSaving(false);
+          return;
+        }
+      }
       await load(product ? `/products/${product.id}` : '/products', {
         method: product ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },

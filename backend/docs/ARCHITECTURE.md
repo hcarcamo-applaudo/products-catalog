@@ -6,6 +6,10 @@ Cada funcionalidad mantiene la declaración de su módulo en la raíz. Sus archi
 
 Los DTO exportados se definen en archivos individuales. Los DTO de entrada usan `@Exclude()` y `@Expose()` para descartar propiedades no declaradas antes de validar. Ni el rol de la sesión ni la auditoría se pueden suministrar desde el cliente. El parser y el comando de importación viven en `catalog/utils/`; el comando público sigue siendo `pnpm --dir backend catalog:import`.
 
+En las peticiones, la descripción admite hasta 255 caracteres, el código de categoría hasta 3, el de subcategoría hasta 7 y el nombre de usuario hasta 100. El UPC sigue exigiendo exactamente 12 dígitos. Swagger publica estos límites; la validación de entrada no cambia el esquema de la base de datos.
+
+El módulo de entorno valida `DATABASE_URL`, `JWT_SECRET`, `PORT` y `BIND_HOST` antes de que la API conecte a PostgreSQL o abra el puerto. Los errores enumeran las variables inválidas sin mostrar sus valores. Las herramientas de base de datos validan su propia configuración sin exigir `JWT_SECRET`.
+
 La carga es un comando local sin ruta HTTP. El catálogo REST usa `GET` para consultas, `POST` para altas, `PUT` para edición completa y `DELETE` para eliminar. La API exige Bearer para todas las rutas del catálogo y restringe las escrituras a `admin`.
 
 `ProductsModule` gestiona `/products` y `CategoriesModule` gestiona `/categories` y `/categories/:categoryCode/subcategories`. Cada módulo tiene su propio controlador, servicio y repositorio. Las entidades relacionadas de TypeORM se mantienen en `catalog/entities/` y también las usa el importador CSV, que no registra rutas.

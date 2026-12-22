@@ -1,6 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { demoCredentials, login } from './session-fixtures';
 
+test('shows a public 404 for unknown URLs and redirects anonymous users on protected routes', async ({ page }) => {
+  const notFound = page.getByRole('heading', { name: 'Página no encontrada' });
+  for (const path of ['/ruta-inexistente', '/products/inexistente', '/products/1/accion-inexistente']) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(notFound).toBeVisible();
+    await expect(page).toHaveURL(path);
+  }
+
+  for (const path of ['/products', '/products/new', '/products/1', '/products/1/edit']) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/login');
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0);
+  }
+});
+
 test('restores via HttpOnly cookies and renews without a password after access expires', async ({ page, context, baseURL }) => {
   if (!baseURL) throw new Error('Falta el origen de la aplicación');
   const response = await context.request.post('/api/auth/login', {

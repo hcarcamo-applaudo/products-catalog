@@ -106,12 +106,12 @@ test('validates input, resolves a concurrent UPC conflict, and maintains server-
   for (const body of [
     { ...product, upcCode: '123' }, { ...product, upcDescription: ' ' },
     { ...product, categoryCode: '' }, { ...product, subCategoryCode: 'Y' },
-    { ...product, addedBy: 'someone-else' },
   ]) {
     await http.post('/products').set('Authorization', auth).send(body).expect(400);
   }
+  const clientAudit = { addedBy: 'someone-else', modifiedBy: 'someone-else', dateAdded: null, updatedDate: null };
   const posted = await Promise.all(Array.from({ length: 2 }, () =>
-    http.post('/products').set('Authorization', auth).send(product)));
+    http.post('/products').set('Authorization', auth).send({ ...product, ...clientAudit, id: '1' })));
   expect(posted.map(({ status }) => status).sort()).toEqual([201, 409]);
   const { body } = posted.find(({ status }) => status === 201);
   expect(BigInt(body.id)).toBeGreaterThan(BigInt(Number.MAX_SAFE_INTEGER));
@@ -123,7 +123,7 @@ test('validates input, resolves a concurrent UPC conflict, and maintains server-
   await http.get('/products/9223372036854775808').set('Authorization', auth).expect(400);
   await http.put(`/products/${body.id}`).set('Authorization', auth).send({ upcCode: product.upcCode }).expect(400);
   const updated = await http.put(`/products/${body.id}`).set('Authorization', auth)
-    .send({ ...product, upcDescription: 'Dry beans' }).expect(200);
+    .send({ ...product, ...clientAudit, upcDescription: 'Dry beans' }).expect(200);
   expect(updated.body).toMatchObject({
     ...body, upcDescription: 'Dry beans', modifiedBy: admin.username, updatedDate: expect.stringMatching(utc),
   });

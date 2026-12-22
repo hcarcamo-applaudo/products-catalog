@@ -10,13 +10,12 @@ test('signs in both seeded accounts and gives the same unauthorized result for i
   const unknown = await http.post('/auth/login').send({ ...admin, username: 'absent@example.test' }).expect(401);
   const wrong = await http.post('/auth/login').send({ ...admin, password: 'not-the-seeded-value' }).expect(401);
   expect(unknown.body).toEqual(wrong.body);
-  await http.post('/auth/login').send({ ...admin, role: 'admin' }).expect(400);
   await http.get('/auth/session').expect(401).expect('WWW-Authenticate', 'Bearer');
   await http.get('/auth/session').set('Authorization', 'Basic invalid').expect(401);
   await http.get('/auth/session').set('Authorization', 'Bearer invalid').expect(401);
 
   for (const [account, role] of [[admin, 'admin'], [manager, 'manager']]) {
-    const { body } = await http.post('/auth/login').send(account).expect(200).expect('Cache-Control', 'no-store');
+    const { body } = await http.post('/auth/login').send({ ...account, role: 'admin' }).expect(200).expect('Cache-Control', 'no-store');
     expect(body.user).toEqual({ username: account.username, role });
     const [header, token] = body.accessToken.split('.').slice(0, 2).map((part) => JSON.parse(Buffer.from(part, 'base64url').toString()));
     expect(header.alg).toBe('HS256');
@@ -49,7 +48,7 @@ test('replaces concurrent logins, rotates refresh once without extending it and 
     clock.mockRestore();
   }
   const rotations = await Promise.all(
-    Array.from({ length: 2 }, () => http.post('/auth/refresh').send({ refreshToken: active.refreshToken })),
+    Array.from({ length: 2 }, () => http.post('/auth/refresh').send({ refreshToken: active.refreshToken, role: 'admin' })),
   );
   expect(rotations.map(({ status }) => status).sort()).toEqual([200, 401]);
   const next = rotations.find(({ status }) => status === 200).body;

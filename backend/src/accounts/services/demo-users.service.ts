@@ -1,20 +1,25 @@
 import { hash } from '@node-rs/argon2';
-import { plainToInstance } from 'class-transformer';
+import { Exclude, Expose, plainToInstance } from 'class-transformer';
 import { IsEmail, Matches, MaxLength, validateSync } from 'class-validator';
 import { InvalidEnvironmentError } from '../../database/database.config.js';
 import { DemoUsersRepository } from '../repositories/demo-users.repository.js';
 
+@Exclude()
 class DemoAccountSettings {
+  @Expose()
   @IsEmail()
   SEED_ADMIN_USERNAME!: string;
 
+  @Expose()
   @Matches(/\S/)
   @MaxLength(128)
   SEED_ADMIN_PASSWORD!: string;
 
+  @Expose()
   @IsEmail()
   SEED_MANAGER_USERNAME!: string;
 
+  @Expose()
   @Matches(/\S/)
   @MaxLength(128)
   SEED_MANAGER_PASSWORD!: string;

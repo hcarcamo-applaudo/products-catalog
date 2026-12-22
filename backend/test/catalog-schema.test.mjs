@@ -15,6 +15,7 @@ test('configures and closes the Nest database and rejects invalid startup settin
   expect(() => readEnvironment({ DATABASE_URL: 'invalid', PORT: '0' }))
     .toThrow('Invalid environment variables: DATABASE_URL, PORT');
   expect(readEnvironment({ DATABASE_URL: process.env.TEST_DATABASE_URL, PORT: '1234' }).PORT).toBe(1234);
+  expect(readEnvironment({ DATABASE_URL: process.env.TEST_DATABASE_URL }).PORT).toBe(3000);
   const priorUrl = process.env.DATABASE_URL;
   const priorSecret = process.env.JWT_SECRET;
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;

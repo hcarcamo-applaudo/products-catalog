@@ -52,6 +52,7 @@ El [ADR-002](../../ADRs/ADR-002-sesion-jwt-revocable.md) registra las desviacion
 ## HU-02: escritura, auditoría y errores
 
 - La eliminación usa `DELETE` con confirmación. El CRUD no acepta valores de auditoría: toma fechas UTC del servidor y autores de la sesión. Solo el lote del CSV persiste la auditoría que trae el archivo.
+- La API ignora las propiedades no declaradas en los DTO de entrada, incluidas las de auditoría, sin omitir la validación de los campos declarados.
 - El formulario comprueba duplicados con datos ya disponibles; la base decide de forma definitiva y la API devuelve `409`. Se devuelve `400` para entradas inválidas, `404` para un producto ausente y un diagnóstico público seguro con identificador de incidencia para fallos inesperados.
 
 ## HU-04: permisos por rol

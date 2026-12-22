@@ -1,7 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Exclude, Expose } from 'class-transformer';
 import { IsString, Length, Matches } from 'class-validator';
 
+@Exclude()
 export class RefreshDto {
+  @Expose()
   @ApiProperty({ format: 'password' })
   @IsString()
   @Length(43, 43)

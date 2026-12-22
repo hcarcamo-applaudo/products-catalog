@@ -4,7 +4,7 @@ NestJS organiza el código por funcionalidad. Los controladores HTTP validan y t
 
 Cada funcionalidad mantiene la declaración de su módulo en la raíz. Sus archivos se agrupan en `dtos/`, `entities/`, `repositories/`, `services/`, `controllers/`, `providers/`, `constants/` y `guards/` solo cuando existe código para esa capa. La configuración de infraestructura y las migraciones permanecen en `database/`.
 
-Los DTO exportados se definen en archivos individuales. El parser y el comando de importación viven en `catalog/utils/`; el comando público sigue siendo `pnpm --dir backend catalog:import`.
+Los DTO exportados se definen en archivos individuales. Los DTO de entrada usan `@Exclude()` y `@Expose()` para descartar propiedades no declaradas antes de validar. Ni el rol de la sesión ni la auditoría se pueden suministrar desde el cliente. El parser y el comando de importación viven en `catalog/utils/`; el comando público sigue siendo `pnpm --dir backend catalog:import`.
 
 La carga es un comando local sin ruta HTTP. El catálogo REST usa `GET` para consultas, `POST` para altas, `PUT` para edición completa y `DELETE` para eliminar. La API exige Bearer para todas las rutas del catálogo y restringe las escrituras a `admin`.
 

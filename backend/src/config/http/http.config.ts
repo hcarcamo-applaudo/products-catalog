@@ -12,10 +12,12 @@ export function configureHttp(app: INestApplication) {
   app.useGlobalPipes(new ValidationPipe({
     transform: true,
     whitelist: true,
-    forbidNonWhitelisted: true,
     validationError: { target: false, value: false },
   }));
-  const options = new DocumentBuilder().setTitle('Catálogo UPC').setVersion('1').addBearerAuth().build();
+  const options = new DocumentBuilder()
+    .setTitle('Catálogo UPC')
+    .setDescription('La API ignora las propiedades no declaradas en los DTO de entrada y valida las declaradas.')
+    .setVersion('1').addBearerAuth().build();
   SwaggerModule.setup('docs', app, () => {
     const document = SwaggerModule.createDocument(app, options);
     for (const [path, summary, mediaType, type] of [

@@ -44,3 +44,8 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 > - Split dto classes in single files. Keep it inside the same file when they are included in another class an they are not exported.
 > - Add Error messages to each end-point.
 > - move catalog-csv.ts and import-cli to an utils directory inside catalog.
+
+> More Backend refacts:
+> - Use class-transformer to exclude not defined properties in clases  with @Exclude decorator. And @Expose in each property to map to incoming data.
+
+Para las propiedades no declaradas, el usuario eligió «strip»: descartarlas y validar solo las propiedades expuestas.

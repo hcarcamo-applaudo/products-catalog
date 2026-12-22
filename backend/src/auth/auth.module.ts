@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { validateSync, Matches } from 'class-validator';
-import { plainToInstance } from 'class-transformer';
+import { Exclude, Expose, plainToInstance } from 'class-transformer';
 import { InvalidEnvironmentError } from '../database/database.config.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { RolesGuard } from './guards/roles.guard.js';
@@ -11,7 +11,9 @@ import { SessionBearerProvider } from './providers/session-bearer.provider.js';
 import { SessionRepository } from './repositories/session.repository.js';
 import { SessionService } from './services/session.service.js';
 
+@Exclude()
 class AuthEnvironment {
+  @Expose()
   @Matches(/^[!-~]{32,}$/)
   JWT_SECRET!: string;
 }

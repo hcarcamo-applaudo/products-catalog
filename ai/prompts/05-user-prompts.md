@@ -28,3 +28,4 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 
 1. «Verify that the developed code complains with NextJS Skill» — [instrucciones del proyecto](../../.agents/ai-instructions.md).
 2. «Apply these refactors and update the /ai/readme.md with user promps» — [registro de uso de IA](../README.md).
+3. «add localhost to allowed origins»

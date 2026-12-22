@@ -15,8 +15,13 @@ test('restores via HttpOnly cookies and renews without a password after access e
     expect.objectContaining({ name: 'upc_access', httpOnly: true }),
     expect.objectContaining({ name: 'upc_refresh', httpOnly: true, path: '/api/auth' }),
   ]));
-  const crossOrigin = await page.request.post('/api/auth/logout', { headers: { Origin: 'https://example.test' } });
-  expect(crossOrigin.status()).toBe(403);
+  const wrongPort = new URL(baseURL);
+  wrongPort.hostname = 'localhost';
+  wrongPort.port = wrongPort.port === '1' ? '2' : '1';
+  for (const origin of ['https://example.test', wrongPort.origin]) {
+    const crossOrigin = await page.request.post('/api/auth/logout', { headers: { Origin: origin } });
+    expect(crossOrigin.status()).toBe(403);
+  }
   await context.clearCookies({ name: 'upc_access' });
   const renewal = page.waitForResponse((item) => item.url().endsWith('/api/auth/refresh'));
   await page.reload();
@@ -27,9 +32,13 @@ test('restores via HttpOnly cookies and renews without a password after access e
   expect((await context.cookies(`${baseURL}/api/auth/refresh`)).filter(({ name }) => name.startsWith('upc_'))).toEqual([]);
 });
 
-test('replacing a session sends the previous browser back to login', async ({ page, browser, baseURL }) => {
+test('replacing a session works from the local alias and sends the previous browser back to login', async ({ page, browser, baseURL }) => {
+  if (!baseURL) throw new Error('Falta el origen de la aplicación');
+  const alias = new URL(baseURL);
+  if (alias.hostname === '127.0.0.1') alias.hostname = 'localhost';
+  else if (alias.hostname === 'localhost') alias.hostname = '127.0.0.1';
   await login(page);
-  const other = await browser.newContext({ baseURL });
+  const other = await browser.newContext({ baseURL: alias.origin });
   try {
     await login(await other.newPage());
     await page.reload();

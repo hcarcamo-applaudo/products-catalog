@@ -34,7 +34,15 @@ export function errorJson(status: number, message: string) {
 }
 
 export function checkOrigin(request: NextRequest): NextResponse | undefined {
-  if (request.headers.get('origin') !== appOrigin()) return errorJson(403, 'Origen no permitido');
+  const configured = appOrigin();
+  const source = request.headers.get('origin');
+  if (source === configured) return;
+
+  const alias = new URL(configured);
+  if (alias.hostname === '127.0.0.1') alias.hostname = 'localhost';
+  else if (alias.hostname === 'localhost') alias.hostname = '127.0.0.1';
+
+  if (source !== alias.origin) return errorJson(403, 'Origen no permitido');
 }
 
 export async function callApi(path: string, init: RequestInit = {}, access?: string): Promise<Response> {

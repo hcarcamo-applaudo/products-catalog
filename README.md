@@ -39,6 +39,8 @@ pnpm --dir backend db:migrate
 
 Si el puerto de PostgreSQL está ocupado, ajusta `POSTGRES_PORT` y `DATABASE_URL` en el archivo local `.env`. No se versiona ese archivo. Para iniciar el servidor ejecuta `pnpm --dir backend start`; escucha en `127.0.0.1:3000` por defecto.
 
+Al iniciar, la API valida `DATABASE_URL` (URL de PostgreSQL), `JWT_SECRET` (al menos 32 caracteres ASCII imprimibles sin espacios), `PORT` (entero decimal entre 1 y 65535) y `BIND_HOST` (IP o nombre de host, sin puerto ni protocolo). Si alguna variable no es válida, la API no arranca y el mensaje muestra solo los nombres de las variables incorrectas. Los dos últimos ajustes son opcionales y no controlan los puertos publicados por Compose.
+
 Después de cambiar una entidad, genera la migración contra una base local con las migraciones existentes aplicadas:
 
 ```sh

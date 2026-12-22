@@ -61,6 +61,14 @@ test('replaces concurrent logins, rotates refresh once without extending it and 
   await http.post('/auth/refresh').send({ refreshToken: next.refreshToken }).expect(401);
 });
 
+test('validates the 100-character username boundary before checking credentials', async () => {
+  const { http, admin } = env;
+  const domain = `${'a'.repeat(30)}.test`;
+  await http.post('/auth/login').send({ ...admin, username: `${'u'.repeat(64)}@${domain}` }).expect(401);
+  const { body } = await http.post('/auth/login').send({ ...admin, username: `${'u'.repeat(64)}@x${domain}` }).expect(400);
+  expect(body.message).toContain('username must be shorter than or equal to 100 characters');
+});
+
 test('disallows renewal at the original session deadline', async () => {
   const { http, manager, db } = env;
   const { body } = await http.post('/auth/login').send(manager).expect(200);

@@ -148,6 +148,35 @@ test('returns an incident ID instead of internal diagnostics on unexpected datab
   }
 });
 
+test('accepts catalog text at the limit and rejects longer body fields and path codes', async () => {
+  const { http, db, admin } = env;
+  const { authorization } = await login(admin);
+  const input = { ...product, upcDescription: 'á'.repeat(255), categoryCode: 'ABC', subCategoryCode: 'ABCDEFG' };
+  const { categoryCode, subCategoryCode } = input;
+  await db.query('INSERT INTO categories VALUES ($1)', [categoryCode]);
+  await db.query('INSERT INTO sub_categories VALUES ($1, $2)', [categoryCode, subCategoryCode]);
+  try {
+    const { body: saved } = await http.post('/products').set('Authorization', authorization).send(input).expect(201);
+    try {
+      expect(saved).toMatchObject(input);
+      for (const [field, max] of [['upcDescription', 255], ['categoryCode', 3], ['subCategoryCode', 7]]) {
+        const { body } = await http.put(`/products/${saved.id}`).set('Authorization', authorization)
+          .send({ ...input, [field]: `${input[field]}X` }).expect(400);
+        expect(body.message).toContain(`${field} must be shorter than or equal to ${max} characters`);
+      }
+      await http.get(`/categories/${categoryCode}/subcategories`).set('Authorization', authorization)
+        .expect(200, [{ code: subCategoryCode }]);
+      const { body } = await http.get(`/categories/${categoryCode}X/subcategories`).set('Authorization', authorization).expect(400);
+      expect(body.message).toContain('categoryCode must be shorter than or equal to 3 characters');
+    } finally {
+      await http.delete(`/products/${saved.id}`).set('Authorization', authorization).expect(204);
+    }
+  } finally {
+    await db.query('DELETE FROM sub_categories WHERE category_code = $1 AND code = $2', [categoryCode, subCategoryCode]);
+    await db.query('DELETE FROM categories WHERE code = $1', [categoryCode]);
+  }
+});
+
 test('maps TypeORM entity-not-found errors to a safe public 404', async () => {
   const { app, http, admin } = env;
   const { authorization } = await login(admin);
@@ -164,7 +193,14 @@ test('maps TypeORM entity-not-found errors to a safe public 404', async () => {
 
 test('publishes OpenAPI operations and public error examples for every endpoint', async () => {
   const { http } = env;
-  const { body: { paths } } = await http.get('/docs-json').expect(200);
+  const { body: { paths, components } } = await http.get('/docs-json').expect(200);
+  expect(components.schemas.ProductInputDto.properties).toMatchObject({
+    upcDescription: { maxLength: 255 }, upcCode: { minLength: 12, maxLength: 12 },
+    categoryCode: { maxLength: 3 }, subCategoryCode: { maxLength: 7 },
+  });
+  expect(components.schemas.LoginDto.properties.username.maxLength).toBe(100);
+  expect(paths['/categories/{categoryCode}/subcategories'].get.parameters)
+    .toContainEqual(expect.objectContaining({ name: 'categoryCode', schema: { type: 'string', maxLength: 3 } }));
   const routes = {
     '/auth/login': { post: [200, 400, 401, 429, 500] },
     '/auth/refresh': { post: [200, 400, 401, 500] },

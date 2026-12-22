@@ -17,6 +17,8 @@ test('refuses demo provisioning in production and reports invalid variables with
   expect(() => demoAccountSettings({ ...validEnv, NODE_ENV: 'production' })).toThrow('production');
   expect(() => demoAccountSettings({ ...validEnv, SEED_MANAGER_USERNAME: 'not-an-email', SEED_ADMIN_PASSWORD: ' ' }))
     .toThrow('Invalid demo account settings: SEED_ADMIN_PASSWORD, SEED_MANAGER_USERNAME');
+  expect(() => demoAccountSettings({ ...validEnv, SEED_ADMIN_USERNAME: `${'a'.repeat(64)}@${'b'.repeat(31)}.test` }))
+    .toThrow('Invalid demo account settings: SEED_ADMIN_USERNAME');
   expect(() => demoAccountSettings({ ...validEnv, SEED_MANAGER_USERNAME: validEnv.SEED_ADMIN_USERNAME.toUpperCase() }))
     .toThrow('distinct usernames');
 });

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { DataSource } from 'typeorm';
+import { readDatabaseEnvironment } from '../dist/config/environment.config.js';
 import { databaseOptions } from '../dist/database/database.config.js';
 
 export async function createTestDatabase() {
@@ -19,7 +20,7 @@ export async function createTestDatabase() {
   }
 
   const db = new DataSource({
-    ...databaseOptions({ DATABASE_URL: url }),
+    ...databaseOptions(readDatabaseEnvironment({ DATABASE_URL: url })),
     schema,
     extra: { options: `-c search_path=${schema}` },
   });

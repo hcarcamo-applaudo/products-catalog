@@ -1,12 +1,13 @@
 import 'reflect-metadata';
 import { DataSource, QueryFailedError } from 'typeorm';
-import { databaseOptions, InvalidEnvironmentError } from '../database/database.config.js';
+import { InvalidEnvironmentError, readDatabaseEnvironment } from '../config/environment.config.js';
+import { databaseOptions } from '../database/database.config.js';
 import { DemoUsersRepository } from './repositories/demo-users.repository.js';
 import { DemoUsersService, demoAccountSettings } from './services/demo-users.service.js';
 
 try {
   const settings = demoAccountSettings(process.env);
-  const db = new DataSource(databaseOptions(process.env));
+  const db = new DataSource(databaseOptions(readDatabaseEnvironment(process.env)));
   await db.initialize();
   try {
     const result = await new DemoUsersService(new DemoUsersRepository(db)).seed(settings);

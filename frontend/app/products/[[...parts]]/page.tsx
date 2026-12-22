@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { ProductsScreen } from '../../../src/products-screen';
 import type { ProductScreen } from '../../../src/catalog-client';
+import { ProductsScreen } from '../../../src/products/products-screen';
 
 const notices = { created: 'Producto creado.', updated: 'Producto actualizado.', deleted: 'Producto eliminado.' };
 

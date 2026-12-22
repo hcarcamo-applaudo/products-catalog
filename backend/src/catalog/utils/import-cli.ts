@@ -7,8 +7,9 @@ import { CatalogImportService } from '../services/catalog-import.service.js';
 import { CatalogInputError, parseCatalogCsv } from './catalog-csv.js';
 
 try {
+  const fileName = 'productos-corregido.csv'
   const { values } = parseArgs({ options: { file: { type: 'string' }, apply: { type: 'boolean' } } });
-  const path = values.file ?? new URL('../../../../data/productos.csv', import.meta.url);
+  const path = values.file ?? new URL(`../../../../data/${fileName}`, import.meta.url);
   const source = parseCatalogCsv(await readFile(path));
   const db = new DataSource(databaseOptions(process.env));
   await db.initialize();

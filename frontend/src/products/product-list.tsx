@@ -5,13 +5,16 @@ import type { LoadCatalog, Product } from '../catalog-client';
 import ui from '../ui.module.css';
 import { CatalogErrorMessage } from './catalog-error-message';
 import { DateValue } from './date-value';
+import { ForbiddenResource } from './forbidden-resource';
 import styles from './products.module.css';
 
 export function ProductList({ load, admin, notice, onLoaded }: {
   load: LoadCatalog; admin: boolean; notice: string; onLoaded: (products: Product[]) => void;
 }) {
-  const { data, error, retry } = useCatalogQuery<Product[]>(load, '/products');
+  const { data, error, errorStatus, retry } = useCatalogQuery<Product[]>(load, '/products');
   useEffect(() => { if (data) onLoaded(data); }, [data, onLoaded]);
+
+  if (errorStatus === 403) return <ForbiddenResource message={error} />;
 
   return <>
     <div className={styles.heading}>

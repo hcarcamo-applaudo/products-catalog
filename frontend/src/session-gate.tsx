@@ -14,29 +14,30 @@ export function SessionGate({ children }: { children: (user: SessionUser, endSes
   const [message, setMessage] = useState('');
   const [checking, setChecking] = useState(0);
   const [loggingOut, setLoggingOut] = useState(false);
-  const endSession = useCallback(() => router.replace('/login'), [router]);
+  const endSession = useCallback(() => {
+    setUser(null);
+    router.replace('/login');
+  }, [router]);
 
   useEffect(() => {
     let active = true;
     currentUser().then((account) => {
       if (!active) return;
       if (account) setUser(account);
-      else router.replace('/login');
+      else endSession();
     }).catch((error: unknown) => {
       if (active) setMessage(error instanceof Error ? error.message : 'No se pudo verificar la sesión');
     });
     return () => { active = false; };
-  }, [checking, router]);
+  }, [checking, endSession]);
 
   async function logout() {
     setLoggingOut(true);
     setMessage('');
     try {
       const result = await signOut();
-      if (result.ok) {
-        setUser(null);
-        endSession();
-      } else setMessage(await authMessage(result, 'No se pudo cerrar sesión'));
+      if (result.ok) endSession();
+      else setMessage(await authMessage(result, 'No se pudo cerrar sesión'));
     } catch {
       setMessage('No se pudo contactar al servidor para cerrar sesión');
     } finally {

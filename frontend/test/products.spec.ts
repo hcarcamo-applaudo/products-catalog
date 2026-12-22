@@ -168,8 +168,10 @@ test('keeps the form on a database conflict and shows incidents and missing prod
     await expect(alert).toHaveText('Producto no encontrado');
     await expect(page).toHaveURL(`/products/${id}`);
     await page.goto(`/products/${id}/edit`);
+    await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
     await expect(alert).toHaveText('Producto no encontrado');
     await page.goto(`/products/${id}`);
+    await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
     await expect(alert).toHaveText('Producto no encontrado');
   } finally {
     if (exists) expect((await page.request.delete(`${productsApi}/${id}`, { headers: origin })).status()).toBe(204);
@@ -215,8 +217,10 @@ test('manager sees the same catalog and detail as admin without access to write 
 
   for (const path of ['/products/new', `/products/${product.id}/edit`]) {
     await page.goto(path);
+    await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { name: 'Acceso restringido' })).toBeVisible();
     await expect(page.getByRole('main').getByRole('alert')).toHaveText('Tu cuenta solo puede consultar productos.');
+    await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
     await expect(save).toHaveCount(0);
     await expect(page.getByLabel('Descripción')).toHaveCount(0);
   }
@@ -239,6 +243,21 @@ test('manager sees the same catalog and detail as admin without access to write 
   await page.getByRole('link', { name: 'Volver al catálogo' }).click();
   await openNewProduct(page);
   await expect(save).toBeEnabled();
+});
+
+test('shows the forbidden page when the API denies reading a product without ending the session', async ({ page }) => {
+  await login(page);
+  const [product] = await readProducts(page);
+  const path = `/products/${product.id}`;
+  await page.route(`**${productsApi}/${product.id}`, (route) => route.fulfill({
+    status: 403, json: { statusCode: 403, message: 'Rol no autorizado' },
+  }), { times: 1 });
+  await page.goto(path);
+  await expect(page.getByRole('heading', { name: 'Acceso restringido' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText('Rol no autorizado');
+  await expect(page).toHaveURL(path);
+  await page.getByRole('link', { name: 'Volver al catálogo' }).click();
+  await expect(page.getByRole('table')).toBeVisible();
 });
 
 test('shows a write denial without a successful save or session recovery', async ({ page }) => {

@@ -85,6 +85,8 @@ Abre `http://localhost:3001` o `http://127.0.0.1:3001`. Para un `APP_ORIGIN` loc
 
 En `/products` puedes consultar el catálogo y abrir el detalle con la auditoría en UTC. Como `manager`, puedes consultar los mismos datos que `admin`, pero no tienes acceso a formularios ni a acciones de escritura. Inicia sesión como `admin` para crear o editar productos desde el formulario, o para eliminarlos desde su detalle. Los selectores usan las clasificaciones del catálogo cargado y los cambios en la auditoría los registra la API.
 
+Las rutas inexistentes y los productos que ya no existen muestran una página de no encontrado. Si entras a una ruta protegida sin una sesión válida, se te envía a `/login`; si ya iniciaste sesión pero tu rol no permite abrir la página, verás «Acceso restringido» sin cerrar la sesión.
+
 ## Pruebas
 
 Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.

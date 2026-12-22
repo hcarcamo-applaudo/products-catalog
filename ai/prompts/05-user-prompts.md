@@ -1,0 +1,25 @@
+# Registro de prompts del usuario
+
+Se conservan el idioma y la redacción originales. Las rutas de archivos del repositorio se enlazan de forma relativa.
+
+## Refinamiento
+
+1. «Develop the following prompt:» — [project-refinement.md](02-project-refinement.md), con el enunciado `PruebaTecnica_Productos_UPC.pdf` como adjunto externo.
+2. «Detengamos el refinamiento»
+3. «Considerando la solucion propuesta siguiente:» — [proposed-solution-and-refinement.md](03-proposed-solution-and-refinement.md) — «continuemos con el refinamiento.»
+4. «Una sesión activa por usuario: iniciar otra revoca la anterior»
+5. «commit changes using conventional commits»
+
+## Desarrollo
+
+1. [04-develop-spec-01.md](04-develop-spec-01.md)
+2. «use exact package versions»
+3. «Use .env and .env.example instead of pasting the credentials»
+4. «merge a develop»
+5. «Continue spec 02»
+6. «Generate migrations with pnpm migration:gen to leave automatic generation to Typeorm»
+
+## Verificación y refactor de Next.js
+
+1. «Verify that the developed code complains with NextJS Skill» — [instrucciones del proyecto](../../.agents/ai-instructions.md).
+2. «Apply these refactors and update the /ai/readme.md with user promps» — [registro de uso de IA](../README.md).

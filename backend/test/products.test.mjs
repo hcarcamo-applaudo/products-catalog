@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { EntityNotFoundError } from 'typeorm';
 import { Product } from '../dist/catalog/entities/catalog.entities.js';
-import { ProductsRepository } from '../dist/catalog/repositories/products.repository.js';
+import { ProductsRepository } from '../dist/products/repositories/products.repository.js';
 import { createHttpApp } from './http-app.mjs';
 
 let env;

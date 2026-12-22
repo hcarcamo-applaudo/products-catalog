@@ -49,3 +49,7 @@ Se conservan el idioma y la redacción originales. Las rutas de archivos del rep
 > - Use class-transformer to exclude not defined properties in clases  with @Exclude decorator. And @Expose in each property to map to incoming data.
 
 Para las propiedades no declaradas, el usuario eligió «strip»: descartarlas y validar solo las propiedades expuestas.
+
+> Create two modules from catalog:
+> - products: hanldes requests for products
+> - categories: handles requests for categories and subcategories

@@ -8,6 +8,8 @@ Los DTO exportados se definen en archivos individuales. Los DTO de entrada usan 
 
 La carga es un comando local sin ruta HTTP. El catálogo REST usa `GET` para consultas, `POST` para altas, `PUT` para edición completa y `DELETE` para eliminar. La API exige Bearer para todas las rutas del catálogo y restringe las escrituras a `admin`.
 
+`ProductsModule` gestiona `/products` y `CategoriesModule` gestiona `/categories` y `/categories/:categoryCode/subcategories`. Cada módulo tiene su propio controlador, servicio y repositorio. Las entidades relacionadas de TypeORM se mantienen en `catalog/entities/` y también las usa el importador CSV, que no registra rutas.
+
 Swagger documenta cada operación y sus errores públicos con ejemplos en `/docs`, `/docs-json` y `/docs-yaml`. Un `EntityNotFoundError` de TypeORM se traduce a `404` sin exponer la entidad ni los criterios de búsqueda. Los fallos inesperados conservan un identificador de incidencia.
 
 ## ERD

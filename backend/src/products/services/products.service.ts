@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { pgMaxBigint } from '../constants/catalog.constants.js';
+import type { Product } from '../../catalog/entities/catalog.entities.js';
+import { pgMaxBigint } from '../constants/products.constants.js';
 import type { ProductInputDto } from '../dtos/product-input.dto.js';
 import type { ProductDto } from '../dtos/product.dto.js';
-import type { Product } from '../entities/catalog.entities.js';
 import { ProductsRepository } from '../repositories/products.repository.js';
 
 function validId(id: string) {
@@ -67,13 +67,5 @@ export class ProductsService {
 
   async remove(id: string) {
     if (!(await this.products.remove(validId(id)))) throw new NotFoundException('Producto no encontrado');
-  }
-
-  categories() {
-    return this.products.categories();
-  }
-
-  subcategories(categoryCode: string) {
-    return this.products.subcategories(categoryCode);
   }
 }

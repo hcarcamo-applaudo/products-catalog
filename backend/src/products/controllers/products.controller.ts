@@ -1,16 +1,14 @@
 import { CurrentUser } from '@nestjs/authentication';
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ROLES } from '../../auth/constants/role.constants.js';
 import { RequireRoles } from '../../auth/guards/roles.guard.js';
 import type { SessionUser } from '../../auth/repositories/session.repository.js';
 import { ApiErrorResponse, ApiRoleError, ApiSessionError, ApiUnexpectedError } from '../../common/decorators/api-error-response.decorator.js';
-import { CatalogCodeDto } from '../dtos/catalog-code.dto.js';
-import { CategoryParamsDto } from '../dtos/category-params.dto.js';
 import { ProductInputDto } from '../dtos/product-input.dto.js';
 import { ProductParamsDto } from '../dtos/product-params.dto.js';
 import { ProductDto } from '../dtos/product.dto.js';
 import { ProductsService } from '../services/products.service.js';
-import { ROLES } from '../../auth/constants/role.constants.js';
 
 const invalidProductId = { identificadorInvalido: { message: 'Identificador de producto inválido', error: 'Bad Request' } };
 const invalidProductInput = {
@@ -89,36 +87,5 @@ export class ProductsController {
   @ApiProductNotFound()
   remove(@Param() { id }: ProductParamsDto) {
     return this.products.remove(id);
-  }
-}
-
-@ApiTags('categories')
-@ApiBearerAuth()
-@ApiSessionError()
-@ApiRoleError()
-@ApiUnexpectedError()
-@RequireRoles(ROLES.ADMIN, ROLES.MANAGER)
-@Controller('categories')
-export class CategoriesController {
-  constructor(private readonly products: ProductsService) { }
-
-  @Get()
-  @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Listar los códigos de categoría' })
-  @ApiOkResponse({ type: [CatalogCodeDto], description: 'Categorías ordenadas por código.' })
-  list() {
-    return this.products.categories();
-  }
-
-  @Get(':categoryCode/subcategories')
-  @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Listar los códigos de subcategoría para una categoría' })
-  @ApiParam({ name: 'categoryCode', type: String, description: 'Código de la categoría.' })
-  @ApiOkResponse({ type: [CatalogCodeDto], description: 'Subcategorías ordenadas por código o un listado vacío.' })
-  @ApiErrorResponse(400, 'El código de categoría no es válido.', {
-    categoriaInvalida: { message: ['categoryCode must match /\\S/ regular expression'], error: 'Bad Request' },
-  })
-  listSubcategories(@Param() { categoryCode }: CategoryParamsDto) {
-    return this.products.subcategories(categoryCode);
   }
 }

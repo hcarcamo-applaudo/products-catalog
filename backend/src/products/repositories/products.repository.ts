@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { Product } from '../../catalog/entities/catalog.entities.js';
 import type { ProductInputDto } from '../dtos/product-input.dto.js';
-import { Category, Product, SubCategory } from '../entities/catalog.entities.js';
 
 const projection = `
   product_id AS id, upc_code AS "upcCode", upc_description AS "upcDescription",
@@ -44,15 +44,5 @@ export class ProductsRepository {
   async remove(id: string): Promise<boolean> {
     const result = await this.db.getRepository(Product).delete({ id });
     return result.affected === 1;
-  }
-
-  categories(): Promise<Pick<Category, 'code'>[]> {
-    return this.db.getRepository(Category).find({ select: { code: true }, order: { code: 'ASC' } });
-  }
-
-  subcategories(categoryCode: string): Promise<Pick<SubCategory, 'code'>[]> {
-    return this.db.getRepository(SubCategory).find({
-      select: { code: true }, where: { categoryCode }, order: { code: 'ASC' },
-    });
   }
 }

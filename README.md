@@ -1,6 +1,6 @@
 # Catálogo de productos UPC
 
-Backend NestJS con PostgreSQL y migraciones TypeORM. Consulta el [ERD y la arquitectura](backend/docs/ARCHITECTURE.md). La API del catálogo y el frontend Next.js se implementarán en historias posteriores.
+Catálogo NestJS y Next.js con PostgreSQL y migraciones TypeORM. Consulta el [ERD y la arquitectura](backend/docs/ARCHITECTURE.md).
 
 ## Entorno local
 
@@ -47,6 +47,17 @@ pnpm --dir backend db:seed
 
 El comando informa cuántas cuentas creó o dejó intactas; no sobrescribe contraseñas en ejecuciones posteriores y está deshabilitado en producción. Configura también `JWT_SECRET` en `.env` antes de iniciar la API (genera uno con `openssl rand -base64 32`). El contrato de ingreso, renovación y revocación se puede consultar en `/docs`.
 
+## Frontend
+
+Con la API iniciada, ejecuta:
+
+```sh
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend dev
+```
+
+Abre `http://127.0.0.1:3001`. Si cambias el origen de la API o del navegador, actualiza `API_ORIGIN` y `APP_ORIGIN` en `.env`. Next.js gestiona las cookies y no publica el secreto de firma ni los tokens.
+
 ## Pruebas
 
 Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas con permiso para crear esquemas. Cada suite crea y elimina su propio esquema; no apuntes a una base de producción.
@@ -54,3 +65,5 @@ Configura `TEST_DATABASE_URL` en el archivo local `.env` con una base de pruebas
 ```sh
 pnpm --dir backend test:coverage
 ```
+
+Para las pruebas de navegador, instala Chromium con `pnpm --dir frontend exec playwright install chromium` y usa una instancia local de prueba con la API y Next.js levantados, migraciones aplicadas y cuentas de prueba aprovisionadas a partir de `.env`. Ejecuta `pnpm --dir frontend test:e2e`. Puedes usar un navegador compatible instalado indicando el canal en `PLAYWRIGHT_CHANNEL`.
